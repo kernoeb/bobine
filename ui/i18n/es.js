@@ -25,6 +25,8 @@ export default {
   'file.info': '{size} · {type} · se cifra antes de subirlo',
   'file.infoNoType': '{size} · se cifra antes de subirlo',
   'drop': 'Suelta el archivo aquí',
+  'note.cap': 'Nota',
+  'note.ph': 'Nota opcional que acompaña al archivo',
 
   'fmt.cap': 'Formato',
   'fmt.auto': 'Auto',
@@ -57,6 +59,7 @@ export default {
   'err.confirm': 'No se pudo guardar el documento en el servidor. Inténtalo de nuevo.',
   'err.bigText': 'Este texto ocupa {size}. El límite es {max}.',
   'err.bigFile': 'Este archivo ocupa {size}. El límite es {max}.',
+  'err.noteLong': 'No se pudo crear el enlace: la nota supera los {max} caracteres.',
   'when.moment': 'en un momento',
 
   'auth.title': 'Este servidor pide una contraseña de subida',

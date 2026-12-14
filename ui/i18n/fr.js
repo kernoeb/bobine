@@ -25,6 +25,8 @@ export default {
   'file.info': "{size} · {type} · chiffré avant l'envoi",
   'file.infoNoType': "{size} · chiffré avant l'envoi",
   'drop': 'Déposez le fichier ici',
+  'note.cap': 'Note',
+  'note.ph': 'Note jointe au fichier (facultative)',
 
   'fmt.cap': 'Format',
   'fmt.auto': 'Auto',
@@ -57,6 +59,7 @@ export default {
   'err.confirm': "Impossible d'enregistrer le document sur le serveur. Réessayez.",
   'err.bigText': 'Ce texte fait {size}. La limite est de {max}.',
   'err.bigFile': 'Ce fichier fait {size}. La limite est de {max}.',
+  'err.noteLong': 'Impossible de créer le lien : la note dépasse {max} caractères.',
   'when.moment': 'dans un instant',
 
   'auth.title': 'Ce serveur exige un mot de passe pour créer un document',

@@ -1059,7 +1059,7 @@ async fn new_security_headers_on_every_response() {
         assert_eq!(h["cross-origin-resource-policy"], "same-origin", "{uri}");
         assert_eq!(
             h["permissions-policy"],
-            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=(), interest-cohort=()",
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()",
             "{uri}"
         );
     }

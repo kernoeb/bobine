@@ -26,6 +26,8 @@ export default {
   'file.info': '{size} · {type} · encrypted before upload',
   'file.infoNoType': '{size} · encrypted before upload',
   'drop': 'Drop to share',
+  'note.cap': 'Note',
+  'note.ph': 'Optional note sent with the file',
 
   'fmt.cap': 'Format',
   'fmt.auto': 'Auto',
@@ -58,6 +60,7 @@ export default {
   'err.confirm': 'Could not save the paste on the server. Try again.',
   'err.bigText': 'This text is {size}. The limit is {max}.',
   'err.bigFile': 'This file is {size}. The limit is {max}.',
+  'err.noteLong': 'Could not create the link: the note is longer than {max} characters.',
   'when.moment': 'in a moment',
 
   'auth.title': 'This server needs an upload password',

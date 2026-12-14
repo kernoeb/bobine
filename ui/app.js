@@ -139,7 +139,7 @@ function refresh(){
   if(!can&&preview){preview=false;getMode(0)}
   $('fmt').closest('.fld').hidden=!!file;
   $('txt').hidden=preview||!!file;
-  $('file').hidden=!file;
+  $('file').hidden=$('notebox').hidden=!file;
   $('pv-md').hidden=!(preview&&f==='Markdown');
   $('pv-code').hidden=!(preview&&f==='Code');
   if(preview&&f==='Markdown')paintMd($('pv-md'),$('txt').value);
@@ -153,25 +153,41 @@ $('burn').addEventListener('change',e=>say($('burnTxt'),e.target.checked?'burn.o
 
 // Files: text-like ones open in the editor, anything else is sent as an encrypted file.
 const codeExt=/\.(rs|py|js|ts|tsx|jsx|go|java|kt|swift|c|h|cpp|cs|rb|php|sh|zsh|fish|sql|json|yaml|yml|toml|html|css|vue|lua)$/i;
+// Text typed before a file is attached becomes the file's note, and comes back when the file goes.
 function setFile(f){
+  if(f&&!file){$('note').value=$('txt').value;$('txt').value=''}
+  if(!f&&file){$('txt').value=$('note').value;$('note').value=''}
   file=f;
   if(f){raw($('fname'),f.name);say($('fsize'),f.type?'file.info':'file.infoNoType',{size:()=>size(f.size),type:f.type})}
   refresh();
   checkFile();
   if(!f)$('txt').focus();
 }
+// Inserts at the cursor through the browser's own editing, so Cmd/Ctrl+Z removes it.
+function insertText(s){
+  const t=$('txt');
+  t.focus();
+  if(!document.execCommand('insertText',false,s)){t.setRangeText(s,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}
+}
 async function take(f){
   if(!f)return;
   if(view!=='create')goNew();
   const isMd=/\.(md|markdown)$/i.test(f.name),isCode=codeExt.test(f.name);
-  lang=isCode?f.name.split('.').pop().toLowerCase():'';
   if((isMd||isCode||/\.(txt|log|csv)$/i.test(f.name)||f.type.startsWith('text/'))&&f.size<2e6){
-    $('txt').value=await f.text();
-    getFmt(isMd?2:isCode?3:1);
+    const s=await f.text();
     setFile(null);
+    // Into an empty editor the file sets the format; into typed text it keeps the user's choice.
+    if($('txt').value){insertText(s)}
+    else{
+      lang=isCode?f.name.split('.').pop().toLowerCase():'';
+      $('txt').value=s;
+      getFmt(isMd?2:isCode?3:1);
+      refresh();
+    }
     checkText($('txt').value);
   }else setFile(f);
 }
+$('note').addEventListener('input',checkFile);
 $('fdrop').addEventListener('click',()=>setFile(null));
 $('pick').addEventListener('change',e=>{take(e.target.files[0]);e.target.value=''});
 let depth=0;
@@ -299,7 +315,7 @@ function buildMeta(n){
   const f=fmtNow(),m={v:2,size:n,format:f.toLowerCase()};
   const t=$('title').value.trim()||autoTitle();
   if(t)m.title=t;
-  if(file){m.name=file.name;m.mime=file.type||'application/octet-stream'}
+  if(file){m.name=file.name;m.mime=file.type||'application/octet-stream';if($('note').value.trim())m.note=$('note').value}
   if(f==='Code'&&lang){const l=ALIAS[lang]||lang;m.lang=LONG[l]||l}
   return m;
 }
@@ -310,6 +326,7 @@ const tooLarge=n=>{
   const s=x=>size(n)===size(cfg.max_size)?t('bytes',{n:x}):size(x);
   return [file?'err.bigFile':'err.bigText',{size:()=>s(n),max:()=>s(cfg.max_size)}];
 };
+const NOTE_MAX=100000;
 function checkFile(){
   tooBig=!!file&&sealed(file.size)>cfg.max_size;
   if(tooBig)err(...tooLarge(file.size));else err('');
@@ -326,6 +343,7 @@ async function make(){
   if(!file&&!text.trim()){err('err.empty');$('txt').focus();return}
   if(!crypto.subtle)return err('err.https');
   if(file?tooBig:!checkText(text))return;
+  if(file&&$('note').value.length>NOTE_MAX)return err('err.noteLong',{max:NOTE_MAX});
   if(cfg.create_token_required&&!ctoken)return askAuth();
   busy=true;err('');
   const pass=$('pass').value;
@@ -385,7 +403,7 @@ async function confirmPaste(id,token){
   return false;
 }
 function resetEditor(){
-  $('title').value='';$('txt').value='';lang='';file=null;
+  $('title').value='';$('txt').value='';$('note').value='';lang='';file=null;
   $('burn').checked=false;say($('burnTxt'),'burn.off');$('pass').value='';
   getFmt(0);preview=false;getMode(0);refresh();checkFile();
 }
@@ -542,7 +560,7 @@ function showRead(p){
   const {m,meta,body,text}=p,f=m.format;
   const t=m.title||(f==='file'?m.name||'':'');
   raw($('rtitle'),t);$('rtitle').hidden=!t;
-  for(const x of ['r-md','r-src','r-code','r-file'])$(x).hidden=true;
+  for(const x of ['r-md','r-src','r-code','r-file','r-notebox'])$(x).hidden=true;
   $('mdv').hidden=f!=='markdown';
   $('rcopy').hidden=f==='file';
   const exp=meta.burn?['read.burned']:left(meta.expires_at);
@@ -564,6 +582,9 @@ function showRead(p){
     if(m.name)raw($('r-fname'),m.name);else say($('r-fname'),'read.unnamed');
     say($('r-finfo'),'read.fileInfo',{size:()=>size(body.length),type:m.mime||(()=>t('read.noType'))});
     $('r-file').hidden=false;
+    // Plain text only: links in a note stay inert.
+    const note=typeof m.note==='string'?m.note:'';
+    raw($('r-note'),note);$('r-notebox').hidden=!note.trim();
   }
 }
 

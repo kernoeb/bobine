@@ -91,6 +91,12 @@ kbd svg.i{width:14px;height:14px}
 .file svg.i{width:40px;height:40px;stroke-width:1.5;color:var(--dim)}
 .file b{font-size:17px;overflow-wrap:anywhere}
 .file span{font-size:14px;color:var(--dim)}
+.notebox{display:flex;flex-direction:column;gap:8px;flex:none}
+#note,#r-note{margin:0;width:100%;padding:12px 16px;font:14px/1.6 var(--mono);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px}
+#note{height:120px;resize:none;outline:none}
+#note:focus{border-color:var(--dim)}
+#note::placeholder{color:var(--dim)}
+#r-note{max-height:30vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 85%,transparent);z-index:9}
 .over.on{display:flex}
 .over div{border:2px dashed var(--acc);border-radius:16px;padding:48px clamp(24px,8vw,96px);font-size:20px;color:var(--acc);background:var(--bg)}

@@ -106,7 +106,7 @@ A missing or expired paste gets `404` on every route. An error body is JSON: `{ 
 ### Plain envelope
 
 1. A 4-byte big-endian length `n`, then `n` bytes of UTF-8 JSON, then the content bytes, then zero bytes of padding.
-2. The JSON is `{ "v": 2, "size": 1234, "title": "...", "format": "text|markdown|code|file", "lang": "rust", "name": "notes.pdf", "mime": "application/pdf" }`. `v`, `size` and `format` are required. `size` is the content length in bytes, so the reader can drop the padding.
+2. The JSON is `{ "v": 2, "size": 1234, "title": "...", "format": "text|markdown|code|file", "lang": "rust", "name": "notes.pdf", "mime": "application/pdf" }`. `v`, `size` and `format` are required. `size` is the content length in bytes, so the reader can drop the padding. For a file, the optional `note` field holds text written next to the file (UTF-8, at most 100,000 characters). Readers that do not know `note` ignore it, so older links stay valid.
 3. Padding hides the exact size. Let `x` be the envelope length before padding. The bucket is `B = max(1024, 2^(ceil(log2(x)) - 3))`, and the padded length is `ceil(x / B) * B`. This adds at most 12.5%. If the padded upload would go over `max_size`, pad only up to the largest size that fits.
 
 ### Upload bytes
@@ -154,7 +154,7 @@ Rate limit state lives in memory, with a fixed maximum number of tracked address
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains`. Browsers ignore it over plain HTTP, so it is safe on `localhost`.
 - `Cross-Origin-Opener-Policy: same-origin`
 - `Cross-Origin-Resource-Policy: same-origin`
-- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=(), interest-cohort=()`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()`
 - `Cache-Control: no-store` on every `/api/` response.
 - `X-Robots-Tag: noindex, nofollow` on `/{id}` and on every `/api/` response. Only `/` may be indexed.
 
