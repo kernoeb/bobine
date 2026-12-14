@@ -12,6 +12,8 @@
 
 Bobine is a small, self-hosted pastebin where your browser encrypts each paste before it leaves, so the server cannot read it.
 
+The name is French for a spool of thread, which is also the logo. And every pastebin needs a bin: bo**bin**e.
+
 <p align="center"><img src="docs/screenshot.png" alt="The Bobine editor in light mode, and a Markdown paste open in dark mode" width="900"></p>
 
 - Your browser encrypts the paste with AES-256-GCM before upload.
