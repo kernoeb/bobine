@@ -1,0 +1,1 @@
+document.querySelector("main").dataset.ok = "1";

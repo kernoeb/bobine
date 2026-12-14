@@ -1,0 +1,7 @@
+target
+data
+dist
+node_modules
+.git
+docs
+tests

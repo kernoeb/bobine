@@ -1,0 +1,29 @@
+services:
+  bobine:
+    image: ghcr.io/kernoeb/bobine:latest
+    # To build from this folder instead, replace the line above with: build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      # A fresh named volume copies /data from the image, with owner 10001.
+      - bobine-data:/data
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    # No tmpfs needed: SQLite keeps temporary data in memory.
+    healthcheck:
+      test: ["CMD", "/bobine", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    # environment:
+    #   BOBINE_PUBLIC_URL: https://bin.example.com
+    #   BOBINE_TRUST_PROXY: "1"
+    #   BOBINE_CREATE_TOKEN: change-me
+
+volumes:
+  bobine-data:
