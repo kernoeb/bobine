@@ -32,7 +32,8 @@ const ID_LEN: usize = 10;
 const BASE62: &[u8; 62] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types bobine dompurify";
 const HSTS: &str = "max-age=63072000; includeSubDomains";
-const PERMISSIONS_POLICY: &str = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()";
+const PERMISSIONS_POLICY: &str =
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()";
 const NO_INDEX: &str = "noindex, nofollow";
 const PUBLIC_MARKER: &str = "<!--bobine:public-->";
 /// Files that browsers and crawlers ask for at the site root.
