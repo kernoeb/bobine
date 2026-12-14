@@ -23,6 +23,7 @@ The name is French for a spool of thread, which is also the logo. And every past
 - Padding hides the exact size of a paste.
 - A paste can burn after the first read, or expire after 1 hour, 1 day or 7 days. Never expiring is also possible.
 - You can paste text, Markdown and code, or attach a file.
+- The page is in English, French and Spanish. It follows your browser's language, and a selector in the header lets you switch.
 - You can protect uploads with a password, and set limits on size, total storage and request rate.
 - A shared link shows the same preview for every paste, never a title or any content. Paste pages ask search engines not to index them.
 - The page has no inline script or style. A strict Content Security Policy and Trusted Types guard every write of HTML.
@@ -48,6 +49,15 @@ About the passphrase:
 - the passphrase never leaves your browser. The server only stores a flag, so the page can ask for it before a burn read.
 
 See [docs/api.md](docs/api.md) for the routes, the token rules, the padding and the exact encryption format.
+
+## Languages
+
+Bobine speaks English, French and Spanish:
+
+- the server picks the page language from a `bobine_lang` cookie, then from your browser's `Accept-Language`, then falls back to English.
+- the page is already in the right language at the first paint. The build writes one page per language: `index.html`, `index.fr.html` and `index.es.html`.
+- the language selector in the header saves your choice in the cookie for one year. The cookie holds only the language code.
+- each language has one dictionary in `ui/i18n/` (`en.js`, `fr.js`, `es.js`), with the same keys. The build fails if a key is missing.
 
 ## Run with Docker
 
@@ -103,6 +113,7 @@ Serve Bobine over HTTPS. The browser only offers WebCrypto, which does the encry
 Keep these points in mind:
 
 - set `BOBINE_TRUST_PROXY=1` when one proxy sits in front. Without it, every request seems to come from the proxy, so the rate limits count all users together. With `1`, Bobine reads the client address from `X-Forwarded-For`. Set it only when a proxy you control adds that header.
+- behind Cloudflare and one more proxy (such as Traefik), set `BOBINE_TRUST_PROXY=2`, and make that proxy trust Cloudflare's IP ranges (`forwardedHeaders.trustedIPs` in Traefik). Otherwise it replaces the visitor's address with Cloudflare's. In Cloudflare, turn off email obfuscation and Rocket Loader for this host: they inject scripts that the CSP blocks.
 - set `BOBINE_PUBLIC_URL` to your public address. Then link previews show the Bobine image with full URLs.
 - set your proxy body limit to at least `BOBINE_MAX_SIZE`.
 - pass the security headers through. The server sets a Content Security Policy, `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`.
