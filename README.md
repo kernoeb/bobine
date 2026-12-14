@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/licence-MIT-111111?style=flat-square&labelColor=555555" alt="Licence: MIT">
   <img src="https://img.shields.io/badge/rust-1.99-111111?style=flat-square&labelColor=555555" alt="Rust 1.99">
   <img src="https://img.shields.io/badge/encryption-AES--256--GCM-111111?style=flat-square&labelColor=555555" alt="Encryption: AES-256-GCM">
-  <img src="https://img.shields.io/badge/docker%20image-2.5%20MB-111111?style=flat-square&labelColor=555555" alt="Docker image: 2.5 MB">
+  <img src="https://img.shields.io/badge/docker%20image-2.8%20MB-111111?style=flat-square&labelColor=555555" alt="Docker image: 2.8 MB">
   <img src="https://img.shields.io/badge/idle%20RAM-~1%20MiB-111111?style=flat-square&labelColor=555555" alt="Idle RAM: about 1 MiB">
 </p>
 
