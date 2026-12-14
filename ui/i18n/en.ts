@@ -1,7 +1,8 @@
 // UI text. A value is a string with {name} slots, or {one, other} for a count {n}.
 // The build writes the static keys into dist/index.html; app.ts uses all of them.
 const en = {
-  'meta.desc': 'Share text, code and files with end-to-end encryption. The key stays in the link, so the server cannot read them.',
+  'meta.desc':
+    'Share text, code and files with end-to-end encryption. The key stays in the link, so the server cannot read them.',
   'meta.short': 'Encrypted pastes that the server cannot read.',
   'nav.new': 'New',
   'lang.group': 'Language',
@@ -19,13 +20,13 @@ const en = {
   'mode.write': 'Write',
   'mode.preview': 'Preview',
   'attach.tip': 'Attach a file, or drop one anywhere',
-  'attach': 'Attach',
+  attach: 'Attach',
   'txt.aria': 'Paste content',
   'txt.ph': 'Paste or type, or drop a file anywhere. Encrypted in your browser before it leaves.',
   'file.remove': 'Remove',
   'file.info': '{size} · {type} · encrypted before upload',
   'file.infoNoType': '{size} · encrypted before upload',
-  'drop': 'Drop to share',
+  drop: 'Drop to share',
   'note.cap': 'Note',
   'note.ph': 'Optional note sent with the file',
 
@@ -45,8 +46,8 @@ const en = {
   'burn.off': 'Off',
   'pass.cap': 'Passphrase',
   'pass.ph': 'Optional',
-  'kbd': 'Command Enter',
-  'make': 'Create link',
+  kbd: 'Command Enter',
+  make: 'Create link',
   'make.derive': 'Deriving key…',
   'make.encrypt': 'Encrypting',
 
@@ -91,13 +92,13 @@ const en = {
   'del.no': 'Cancel',
   'del.fail': 'Could not delete. Try again.',
   'new.paste': 'New paste',
-  'copied': 'Copied',
+  copied: 'Copied',
   'copy.fail': 'Copy failed',
 
   'fact.pass': 'Passphrase',
-  'chars': {one: '{n} character', other: '{n} characters'},
-  'lines': {one: '{n} line', other: '{n} lines'},
-  'bytes': {one: '{n} byte', other: '{n} bytes'},
+  chars: { one: '{n} character', other: '{n} characters' },
+  lines: { one: '{n} line', other: '{n} lines' },
+  bytes: { one: '{n} byte', other: '{n} bytes' },
   'u.b': '{n} B',
   'u.kb': '{x} KB',
   'u.mb': '{x} MB',
@@ -120,13 +121,15 @@ const en = {
   'pp.open': 'Open',
   'pp.title': 'This paste needs a passphrase',
   'pp.text': 'The sender set a passphrase. It is not part of the link, so ask them for it.',
-  'pp.burnText': 'It needs a passphrase, and it is deleted from the server as soon as you open it. If you mistype the passphrase, you can try again while this page stays open.',
+  'pp.burnText':
+    'It needs a passphrase, and it is deleted from the server as soon as you open it. If you mistype the passphrase, you can try again while this page stays open.',
   'pp.burnFetched': 'It is already deleted from the server. Keep this page open while you try again.',
   'pp.empty': 'Type the passphrase.',
   'pp.wrong': 'That passphrase is wrong. Try again.',
 
   'msg.nokey': 'The key is missing',
-  'msg.nokey.x': 'This link has nothing after the #, so the paste cannot be decrypted. Ask the sender for the full link.',
+  'msg.nokey.x':
+    'This link has nothing after the #, so the paste cannot be decrypted. Ask the sender for the full link.',
   'msg.badkey': 'This key is not valid',
   'msg.badkey.x': 'The part after the # is cut or changed. Check that you copied the whole link.',
   'msg.gone': 'Paste not found',
@@ -147,7 +150,7 @@ const en = {
 export default en;
 
 // A count text has a form per plural category, and "other" is the fallback.
-export type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & {other: string};
+export type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 export type Key = keyof typeof en;
 // Every language has exactly the English keys, with a count text where English has one.
-export type Dict = {[K in Key]: (typeof en)[K] extends string ? string : Plural};
+export type Dict = { [K in Key]: (typeof en)[K] extends string ? string : Plural };

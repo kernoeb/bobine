@@ -1,8 +1,9 @@
 // Texte de l'interface en français. Mêmes clés que en.ts.
-import type {Dict} from './en.ts';
+import type { Dict } from './en.ts';
 
 export default {
-  'meta.desc': "Partagez du texte, du code et des fichiers chiffrés de bout en bout. La clé de déchiffrement reste dans le lien et n'est jamais envoyée au serveur.",
+  'meta.desc':
+    "Partagez du texte, du code et des fichiers chiffrés de bout en bout. La clé de déchiffrement reste dans le lien et n'est jamais envoyée au serveur.",
   'meta.short': 'Des documents chiffrés que le serveur ne peut pas lire.',
   'nav.new': 'Nouveau',
   'lang.group': 'Langue',
@@ -20,13 +21,14 @@ export default {
   'mode.write': 'Écrire',
   'mode.preview': 'Aperçu',
   'attach.tip': 'Joindre un fichier, ou le déposer sur la page',
-  'attach': 'Joindre un fichier',
+  attach: 'Joindre un fichier',
   'txt.aria': 'Contenu du document',
-  'txt.ph': "Saisissez ou collez du texte, ou déposez un fichier sur la page. Votre navigateur chiffre le contenu avant l'envoi.",
+  'txt.ph':
+    "Saisissez ou collez du texte, ou déposez un fichier sur la page. Votre navigateur chiffre le contenu avant l'envoi.",
   'file.remove': 'Retirer',
   'file.info': "{size} · {type} · chiffré avant l'envoi",
   'file.infoNoType': "{size} · chiffré avant l'envoi",
-  'drop': 'Déposez le fichier ici',
+  drop: 'Déposez le fichier ici',
   'note.cap': 'Note',
   'note.ph': 'Note jointe au fichier (facultative)',
 
@@ -46,8 +48,8 @@ export default {
   'burn.off': 'Non',
   'pass.cap': 'Phrase secrète',
   'pass.ph': 'Facultative',
-  'kbd': 'Commande Entrée',
-  'make': 'Créer le lien',
+  kbd: 'Commande Entrée',
+  make: 'Créer le lien',
   'make.derive': 'Calcul de la clé…',
   'make.encrypt': 'Chiffrement',
 
@@ -65,7 +67,8 @@ export default {
   'when.moment': 'dans un instant',
 
   'auth.title': 'Ce serveur exige un mot de passe pour créer un document',
-  'auth.text': "Demandez-le à la personne qui gère ce serveur. Aucun mot de passe n'est nécessaire pour ouvrir un document.",
+  'auth.text':
+    "Demandez-le à la personne qui gère ce serveur. Aucun mot de passe n'est nécessaire pour ouvrir un document.",
   'auth.ph': "Mot de passe d'envoi",
   'auth.go': 'Continuer',
   'auth.remember': 'Mémoriser sur cet appareil',
@@ -75,8 +78,10 @@ export default {
 
   'made.untitled': 'Sans titre',
   'made.copy': 'Copier le lien',
-  'made.key': 'La clé de déchiffrement est incluse dans le lien. Le serveur ne la reçoit jamais et ne stocke que des données chiffrées.',
-  'made.pass': 'La personne qui ouvre le lien doit également saisir la phrase secrète. Transmettez-la par un autre moyen que le lien.',
+  'made.key':
+    'La clé de déchiffrement est incluse dans le lien. Le serveur ne la reçoit jamais et ne stocke que des données chiffrées.',
+  'made.pass':
+    'La personne qui ouvre le lien doit également saisir la phrase secrète. Transmettez-la par un autre moyen que le lien.',
   'made.kept': "Le document est conservé jusqu'à ce que vous le supprimiez.",
   'made.after': 'Le document sera supprimé dans {w}.',
   'made.burn': 'Le document sera supprimé dès sa première ouverture.',
@@ -92,13 +97,13 @@ export default {
   'del.no': 'Annuler',
   'del.fail': 'Impossible de supprimer le document. Réessayez.',
   'new.paste': 'Nouveau document',
-  'copied': 'Copié',
+  copied: 'Copié',
   'copy.fail': 'Impossible de copier',
 
   'fact.pass': 'Phrase secrète',
-  'chars': {one: '{n} caractère', other: '{n} caractères'},
-  'lines': {one: '{n} ligne', other: '{n} lignes'},
-  'bytes': {one: '{n} octet', other: '{n} octets'},
+  chars: { one: '{n} caractère', other: '{n} caractères' },
+  lines: { one: '{n} ligne', other: '{n} lignes' },
+  bytes: { one: '{n} octet', other: '{n} octets' },
   'u.b': '{n} o',
   'u.kb': '{x} Ko',
   'u.mb': '{x} Mo',
@@ -115,13 +120,15 @@ export default {
   'read.fileInfo': '{size} · {type}',
 
   'burn.title': "Ce document ne s'ouvre qu'une fois",
-  'burn.text': 'Le serveur supprime ce document dès son ouverture. Avant de quitter la page, copiez le contenu dont vous avez besoin.',
+  'burn.text':
+    'Le serveur supprime ce document dès son ouverture. Avant de quitter la page, copiez le contenu dont vous avez besoin.',
   'burn.open': 'Ouvrir',
   'pp.ph': 'Phrase secrète',
   'pp.open': 'Ouvrir',
   'pp.title': 'Ce document est protégé par une phrase secrète',
-  'pp.text': 'La phrase secrète n\'est pas incluse dans le lien. Saisissez-la pour ouvrir le document.',
-  'pp.burnText': 'Ce document est protégé par une phrase secrète, et le serveur le supprime dès son ouverture. En cas d\'erreur de saisie, vous pouvez réessayer tant que la page reste ouverte.',
+  'pp.text': "La phrase secrète n'est pas incluse dans le lien. Saisissez-la pour ouvrir le document.",
+  'pp.burnText':
+    "Ce document est protégé par une phrase secrète, et le serveur le supprime dès son ouverture. En cas d'erreur de saisie, vous pouvez réessayer tant que la page reste ouverte.",
   'pp.burnFetched': 'Le document est déjà supprimé du serveur. Gardez la page ouverte pendant vos essais.',
   'pp.empty': 'Saisissez la phrase secrète.',
   'pp.wrong': 'Phrase secrète incorrecte. Réessayez.',
@@ -135,7 +142,7 @@ export default {
   'msg.key': 'Impossible de déchiffrer ce document',
   'msg.key.x': 'La clé ne correspond pas. Vérifiez que vous avez copié le lien en entier.',
   'msg.damaged': 'Document endommagé',
-  'msg.damaged.x': 'Impossible d\'afficher le contenu de ce document.',
+  'msg.damaged.x': "Impossible d'afficher le contenu de ce document.",
   'msg.version': 'Format non pris en charge',
   'msg.version.x': "Ce document a été créé par une autre version de Bobine. Impossible de l'ouvrir avec cette version.",
   'msg.net': 'Impossible de joindre le serveur',

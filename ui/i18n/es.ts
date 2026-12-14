@@ -1,8 +1,9 @@
 // Texto de la interfaz en español, tuteando. Mismas claves que en.ts.
-import type {Dict} from './en.ts';
+import type { Dict } from './en.ts';
 
 export default {
-  'meta.desc': 'Comparte texto, código y archivos con cifrado de extremo a extremo. La clave se queda en el enlace y nunca llega al servidor.',
+  'meta.desc':
+    'Comparte texto, código y archivos con cifrado de extremo a extremo. La clave se queda en el enlace y nunca llega al servidor.',
   'meta.short': 'Documentos cifrados que el servidor no puede leer.',
   'nav.new': 'Nuevo',
   'lang.group': 'Idioma',
@@ -20,13 +21,13 @@ export default {
   'mode.write': 'Escribir',
   'mode.preview': 'Vista previa',
   'attach.tip': 'Adjunta un archivo o suéltalo en cualquier parte',
-  'attach': 'Adjuntar',
+  attach: 'Adjuntar',
   'txt.aria': 'Contenido del documento',
   'txt.ph': 'Escribe o pega texto, o suelta un archivo en cualquier parte. Tu navegador lo cifra antes de enviarlo.',
   'file.remove': 'Quitar',
   'file.info': '{size} · {type} · se cifra antes de subirlo',
   'file.infoNoType': '{size} · se cifra antes de subirlo',
-  'drop': 'Suelta el archivo aquí',
+  drop: 'Suelta el archivo aquí',
   'note.cap': 'Nota',
   'note.ph': 'Nota opcional que acompaña al archivo',
 
@@ -46,8 +47,8 @@ export default {
   'burn.off': 'No',
   'pass.cap': 'Contraseña',
   'pass.ph': 'Opcional',
-  'kbd': 'Comando Intro',
-  'make': 'Crear enlace',
+  kbd: 'Comando Intro',
+  make: 'Crear enlace',
   'make.derive': 'Derivando la clave…',
   'make.encrypt': 'Cifrando',
 
@@ -75,7 +76,8 @@ export default {
 
   'made.untitled': 'Sin título',
   'made.copy': 'Copiar enlace',
-  'made.key': 'La clave de descifrado está incluida en el enlace. El servidor nunca la recibe y solo guarda datos cifrados.',
+  'made.key':
+    'La clave de descifrado está incluida en el enlace. El servidor nunca la recibe y solo guarda datos cifrados.',
   'made.pass': 'Quien abra el enlace también necesita la contraseña. Envíasela por otro medio, no junto con el enlace.',
   'made.kept': 'Se guarda hasta que lo borres.',
   'made.after': 'Se borrará en {w}.',
@@ -92,13 +94,13 @@ export default {
   'del.no': 'Cancelar',
   'del.fail': 'No se pudo borrar. Inténtalo de nuevo.',
   'new.paste': 'Nuevo documento',
-  'copied': 'Copiado',
+  copied: 'Copiado',
   'copy.fail': 'Error al copiar',
 
   'fact.pass': 'Contraseña',
-  'chars': {one: '{n} carácter', other: '{n} caracteres'},
-  'lines': {one: '{n} línea', other: '{n} líneas'},
-  'bytes': {one: '{n} byte', other: '{n} bytes'},
+  chars: { one: '{n} carácter', other: '{n} caracteres' },
+  lines: { one: '{n} línea', other: '{n} líneas' },
+  bytes: { one: '{n} byte', other: '{n} bytes' },
   'u.b': '{n} B',
   'u.kb': '{x} KB',
   'u.mb': '{x} MB',
@@ -121,7 +123,8 @@ export default {
   'pp.open': 'Abrir',
   'pp.title': 'Este documento necesita una contraseña',
   'pp.text': 'La contraseña no está incluida en el enlace. Escríbela para abrir el documento.',
-  'pp.burnText': 'Necesita una contraseña y se borra del servidor en cuanto lo abres. Si te equivocas al escribirla, puedes volver a intentarlo mientras esta página siga abierta.',
+  'pp.burnText':
+    'Necesita una contraseña y se borra del servidor en cuanto lo abres. Si te equivocas al escribirla, puedes volver a intentarlo mientras esta página siga abierta.',
   'pp.burnFetched': 'Ya se borró del servidor. Mantén esta página abierta mientras lo intentas.',
   'pp.empty': 'Escribe la contraseña.',
   'pp.wrong': 'La contraseña no es correcta. Inténtalo de nuevo.',

@@ -10,6 +10,7 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 - `ui/static/`: files served by fixed name (favicon, apple-touch-icon, manifest, robots.txt, icons, `og.png`).
 - `package.json`, `bun.lock`: the page libraries (micromark, DOMPurify, speed-highlight). There is no `ui/vendor/`.
 - `tsconfig.json`: strict type-check settings for `ui/`. Bun builds the code, and `bun check` only checks it.
+- `bunfig.toml`: the `bun fmt` settings. `ui/index.html` and the Rust code are not formatted by it.
 - `scripts/build-ui.ts`: builds `ui/` into `dist/` with lazy chunks, `.br` and `.gz` copies, and `dist/LICENSES.txt`.
 - `build.rs`: needs `dist/` and fails with a clear message if it is missing.
 - `tests/`: `api.rs`, `assets.rs`, `server.rs`. `tests/fixtures/dist/` is a small built page.
@@ -25,6 +26,8 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 ```sh
 bun install && bun scripts/build-ui.ts       # build ui/ into dist/
 bun check                                    # type-check ui/, must report no errors
+bun fmt                                      # format ui/, scripts/, config and Markdown (see bunfig.toml)
+bun fmt --check                              # fail if a file needs formatting
 cargo build --release                        # binary in target/release/bobine
 cargo run                                    # serves on 0.0.0.0:8080, data in ./data
 cargo test                                   # uses the test-ui feature, no Bun needed

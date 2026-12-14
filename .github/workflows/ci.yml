@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  RUST_VERSION: "1.99.1"
-  BUN_VERSION: "1.4.5"
+  RUST_VERSION: '1.99.1'
+  BUN_VERSION: '1.4.5'
   IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
@@ -28,6 +28,7 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
       - run: bun check --threads 4
+      - run: bun fmt --check
       - run: bun scripts/build-ui.ts
       - run: rustup toolchain install "$RUST_VERSION" --profile minimal -c clippy,rustfmt && rustup default "$RUST_VERSION"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

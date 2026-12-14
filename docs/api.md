@@ -8,22 +8,22 @@ Bobine is one Rust binary. It serves the web page and a small JSON API. The brow
 
 ## Routes
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/` | the web page (`dist/index.html`) |
-| GET | `/{id}` | the same web page; the script reads the id from the path |
-| GET | `/assets/{file}` | files from `dist/`, built into the binary |
-| GET | `/favicon.ico` | `dist/favicon.ico` |
-| GET | `/apple-touch-icon.png` | `dist/apple-touch-icon.png` |
-| GET | `/manifest.webmanifest` | `dist/manifest.webmanifest` |
-| GET | `/robots.txt` | `dist/robots.txt` |
-| GET | `/health` | `200 ok`, as plain text |
-| GET | `/api/config` | the limits the page needs before it uploads |
-| POST | `/api/pastes` | create a paste |
-| GET | `/api/pastes/{id}/meta` | read a paste's facts without opening it |
-| GET | `/api/pastes/{id}` | read the encrypted bytes; deletes a burn paste |
-| POST | `/api/pastes/{id}/confirm` | confirm a new paste once the page has its link |
-| DELETE | `/api/pastes/{id}` | delete a paste with its delete token |
+| Method | Path                       | Purpose                                                  |
+| ------ | -------------------------- | -------------------------------------------------------- |
+| GET    | `/`                        | the web page (`dist/index.html`)                         |
+| GET    | `/{id}`                    | the same web page; the script reads the id from the path |
+| GET    | `/assets/{file}`           | files from `dist/`, built into the binary                |
+| GET    | `/favicon.ico`             | `dist/favicon.ico`                                       |
+| GET    | `/apple-touch-icon.png`    | `dist/apple-touch-icon.png`                              |
+| GET    | `/manifest.webmanifest`    | `dist/manifest.webmanifest`                              |
+| GET    | `/robots.txt`              | `dist/robots.txt`                                        |
+| GET    | `/health`                  | `200 ok`, as plain text                                  |
+| GET    | `/api/config`              | the limits the page needs before it uploads              |
+| POST   | `/api/pastes`              | create a paste                                           |
+| GET    | `/api/pastes/{id}/meta`    | read a paste's facts without opening it                  |
+| GET    | `/api/pastes/{id}`         | read the encrypted bytes; deletes a burn paste           |
+| POST   | `/api/pastes/{id}/confirm` | confirm a new paste once the page has its link           |
+| DELETE | `/api/pastes/{id}`         | delete a paste with its delete token                     |
 
 An id is 10 characters of base62 (`[0-9A-Za-z]`), from a cryptographic random source.
 
@@ -121,18 +121,18 @@ Titles, formats, file names and sizes are inside the encryption, so the server n
 
 ## Settings (environment variables)
 
-| Name | Default | Meaning |
-|---|---|---|
-| `BOBINE_ADDR` | `0.0.0.0:8080` | listen address |
-| `BOBINE_DATA` | `./data` | folder for the SQLite database |
-| `BOBINE_MAX_SIZE` | `10485760` (10 MiB) | largest accepted body, in bytes |
-| `BOBINE_ALLOW_NEVER` | `true` | accept `expires=0` |
-| `BOBINE_MAX_STORAGE` | `1073741824` (1 GiB) | total size of all stored pastes; `0` means no cap. Over it, create gets `507` |
-| `BOBINE_CREATE_TOKEN` | empty | when set, creating a paste needs this value in `X-Create-Token`. Reading never needs it. Use printable ASCII only, with no space at the start or end |
-| `BOBINE_CREATE_RATE` | `60` | pastes one IP address can create per hour; `0` turns the limit off |
-| `BOBINE_REQUEST_RATE` | `600` | requests one IP address can make per minute, on every route; `0` turns the limit off |
-| `BOBINE_TRUST_PROXY` | `0` | number of reverse proxies in front of Bobine. With `1`, the client IP is the last address in `X-Forwarded-For`. With `0`, the socket address is used and the header is ignored |
-| `BOBINE_PUBLIC_URL` | empty | the public base URL, such as `https://bin.example.com`. When set, the page gets a canonical link and full URLs for the link preview image |
+| Name                  | Default              | Meaning                                                                                                                                                                        |
+| --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BOBINE_ADDR`         | `0.0.0.0:8080`       | listen address                                                                                                                                                                 |
+| `BOBINE_DATA`         | `./data`             | folder for the SQLite database                                                                                                                                                 |
+| `BOBINE_MAX_SIZE`     | `10485760` (10 MiB)  | largest accepted body, in bytes                                                                                                                                                |
+| `BOBINE_ALLOW_NEVER`  | `true`               | accept `expires=0`                                                                                                                                                             |
+| `BOBINE_MAX_STORAGE`  | `1073741824` (1 GiB) | total size of all stored pastes; `0` means no cap. Over it, create gets `507`                                                                                                  |
+| `BOBINE_CREATE_TOKEN` | empty                | when set, creating a paste needs this value in `X-Create-Token`. Reading never needs it. Use printable ASCII only, with no space at the start or end                           |
+| `BOBINE_CREATE_RATE`  | `60`                 | pastes one IP address can create per hour; `0` turns the limit off                                                                                                             |
+| `BOBINE_REQUEST_RATE` | `600`                | requests one IP address can make per minute, on every route; `0` turns the limit off                                                                                           |
+| `BOBINE_TRUST_PROXY`  | `0`                  | number of reverse proxies in front of Bobine. With `1`, the client IP is the last address in `X-Forwarded-For`. With `0`, the socket address is used and the header is ignored |
+| `BOBINE_PUBLIC_URL`   | empty                | the public base URL, such as `https://bin.example.com`. When set, the page gets a canonical link and full URLs for the link preview image                                      |
 
 Rate limit state lives in memory, with a fixed maximum number of tracked addresses, so it cannot grow without bound.
 

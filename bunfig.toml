@@ -1,0 +1,18 @@
+[fmt]
+# The UI code uses single quotes and long lines, so the formatter keeps both.
+singleQuote = true
+printWidth = 120
+# rustfmt owns the Rust code and Cargo.toml. Built, fixture and data files keep their bytes.
+# ui/index.html stays by hand: its line breaks and spaces between tags reach the built page.
+ignorePatterns = [
+  "dist/**",
+  "target/**",
+  "node_modules/**",
+  "tests/**",
+  "src/**",
+  "docs/mockup.html",
+  "data/**",
+  "Cargo.toml",
+  "compose.yaml",
+  "ui/index.html",
+]

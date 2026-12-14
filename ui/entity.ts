@@ -1,6 +1,6 @@
 // Replaces decode-named-character-reference's browser build, which writes innerHTML
 // without a Trusted Types policy. micromark only passes ASCII letters and digits here.
-import {setHTML} from './tt.ts';
+import { setHTML } from './tt.ts';
 
 const el = document.createElement('i');
 
