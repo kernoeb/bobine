@@ -187,12 +187,17 @@ Input schema (JSON Schema, `additionalProperties: false`):
 
 | Field        | Type    | Default | Meaning                                                                          |
 | ------------ | ------- | ------- | -------------------------------------------------------------------------------- |
-| `text`       | string  |         | required, not blank                                                              |
+| `text`       | string  |         | without `file`: required, not blank. With `file`: the file's note, optional      |
+| `file`       | object  |         | a file to share: `name` and `base64` required, `mime` optional (see below)       |
 | `title`      | string  |         | at most 120 characters. A Markdown paste without one takes its first `#` heading |
 | `format`     | enum    | `auto`  | `auto`, `text`, `markdown` or `code`. `auto` uses the editor's own guess         |
 | `expires`    | enum    | `1d`    | `1h`, `1d`, `1w` or `never`. `never` is refused when `allow_never` is false      |
 | `burn`       | boolean | `false` | delete on first read                                                             |
 | `passphrase` | string  |         | optional second secret                                                           |
+
+`file` is `{ "name": string, "mime": string, "base64": string }`, with `required: ["name", "base64"]` and `additionalProperties: false`. `base64` is the raw bytes in standard base64 with padding. `mime` defaults to `application/octet-stream`.
+
+With `file`, the tool builds the same envelope as the editor for a binary file: `format: "file"`, `name`, `mime`, `size`, `title` (the given title, or the file name) and `note` when `text` is not blank. `format` is ignored. Unlike the editor, it never opens a text-like file (such as `.md`) as text: a file stays a file, so the reader gets a Download button with the original bytes.
 
 Output: `{ "link": "https://bin.example.com/{id}#{key}", "expires_at": "2026-12-16T10:00:00.000Z", "burn": false, "protected": false }`. `expires_at` is ISO 8601, or `null` for never.
 
@@ -200,9 +205,9 @@ Rules:
 
 - it calls the page's own create path (`upload()` in `app.ts`): same envelope, padding, encryption, read token, create and confirm. A paste made by the tool cannot be told apart from one made in the editor.
 - it never reads or changes the editor, and never changes the screen.
-- it checks `max_size` before it encrypts, like the editor.
+- it checks `max_size` before it encrypts, like the editor. For a file, it first refuses a `base64` string longer than `ceil(max_size / 3) * 4` without decoding it, then decodes strictly: any character outside the standard alphabet, a space, or missing padding gets an error.
 - it never accepts the upload password. When `create_token_required` is true and the user has not entered the password in the page, or the server refuses the saved one, it returns an error asking the user to enter it in the page.
-- errors cover: empty text, bad input, too large (before upload or `413`), `never` not allowed, upload password needed, `429` (with the `Retry-After` delay), `507`, a network error, a failed confirm, and any other server refusal.
+- errors cover: neither text nor file, invalid base64, a note over 100,000 characters, bad input, too large (before upload or `413`), `never` not allowed, upload password needed, `429` (with the `Retry-After` delay), `507`, a network error, a failed confirm, and any other server refusal.
 
 ### `read_current_paste`
 

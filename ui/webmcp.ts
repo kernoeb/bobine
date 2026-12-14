@@ -14,6 +14,7 @@ export type Api = {
 const EXPIRES = ['1h', '1d', '1w', 'never'] as const;
 const FORMATS = ['auto', 'text', 'markdown', 'code'] as const;
 const TITLE_MAX = 120;
+const NOTE_MAX = 100000;
 const enc = new TextEncoder();
 
 // Aborting this removes both tools.
@@ -24,6 +25,15 @@ const fail = (s: string): never => {
 };
 const opt = <T>(v: unknown, type: string, name: string, dflt: T): T =>
   v === undefined || v === null ? dflt : typeof v === type ? (v as T) : fail(`"${name}" must be a ${type}.`);
+// Standard base64 with padding, nothing else. atob() alone would skip spaces and accept missing padding.
+const B64 = /^[A-Za-z0-9+/]*={0,2}$/;
+function fromB64(s: string) {
+  if (s.length % 4 || !B64.test(s)) fail('"file.base64" is not valid standard base64 with padding.');
+  const bin = atob(s),
+    b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return b;
+}
 const oneOf = <T extends string>(v: unknown, list: readonly T[], name: string, dflt: T): T =>
   v === undefined || v === null
     ? dflt
@@ -61,19 +71,40 @@ export async function register(api: Api) {
     name: 'create_paste',
     description:
       'Create an end-to-end encrypted paste on this Bobine server and get a share link. ' +
-      'The browser encrypts the text before upload; the key is only in the link after "#", so anyone with the full link can read it. ' +
+      'Give "text" for a text paste, or "file" to share a file: then the reader gets a Download button with the exact bytes, and "text" becomes an optional note shown next to the file. ' +
+      'The browser encrypts everything before upload; the key is only in the link after "#", so anyone with the full link can read it. ' +
       'Show the link to the user and do not post it anywhere they did not ask for. ' +
       'Use burn for secrets that should be read once. A passphrase adds a second secret the reader must type; give it to the user separately.',
     inputSchema: {
       type: 'object',
       properties: {
-        text: { type: 'string', description: 'The content of the paste. Must not be empty.' },
+        text: {
+          type: 'string',
+          description:
+            'The content of the paste. Required and not blank without "file". With "file", an optional note shown next to the file, at most 100000 characters.',
+        },
+        file: {
+          type: 'object',
+          description:
+            'A file to share. It always stays a file, whatever its name, and "format" is ignored. The server limit counts the encrypted file.',
+          properties: {
+            name: { type: 'string', description: 'The file name the reader downloads, such as "report.pdf".' },
+            mime: {
+              type: 'string',
+              description: 'Optional media type, such as "application/pdf". Default "application/octet-stream".',
+            },
+            base64: { type: 'string', description: 'The raw file bytes in standard base64 with padding.' },
+          },
+          required: ['name', 'base64'],
+          additionalProperties: false,
+        },
         title: { type: 'string', description: 'Optional title shown above the paste. At most 120 characters.' },
         format: {
           type: 'string',
           enum: [...FORMATS],
           default: 'auto',
-          description: 'How the reader sees the text. "auto" guesses Markdown, code or plain text.',
+          description:
+            'How the reader sees the text. "auto" guesses Markdown, code or plain text. Ignored with "file".',
         },
         expires: {
           type: 'string',
@@ -91,14 +122,17 @@ export async function register(api: Api) {
           description: 'Optional passphrase the reader must enter as well as having the link.',
         },
       },
-      required: ['text'],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, consequentialHint: true },
     async execute(input) {
       const cfg = api.cfg();
-      const text = typeof input.text === 'string' ? input.text : fail('"text" must be a string.');
-      if (!text.trim()) fail('"text" is empty.');
+      const text = opt(input.text, 'string', 'text', '');
+      const fi = opt<Record<string, unknown> | null>(input.file, 'object', 'file', null);
+      if (Array.isArray(fi)) fail('"file" must be an object.');
+      if (!fi && !text.trim()) fail('Give "text" with content, or "file".');
+      if (fi && text.length > NOTE_MAX)
+        fail(`"text" is the file's note here, and is longer than ${NOTE_MAX} characters.`);
       const title = opt(input.title, 'string', 'title', '').trim();
       if (title.length > TITLE_MAX) fail(`"title" is longer than ${TITLE_MAX} characters.`);
       const format = oneOf(input.format, FORMATS, 'format', 'auto');
@@ -107,12 +141,27 @@ export async function register(api: Api) {
       const pass = opt(input.passphrase, 'string', 'passphrase', '');
       if (expires === 'never' && !cfg.allow_never) fail('This server does not allow "never". Use 1h, 1d or 1w.');
       if (!crypto.subtle) fail('The page needs HTTPS to encrypt.');
-      const bytes = enc.encode(text);
-      const f = format === 'auto' ? (api.detect(text).toLowerCase() as Meta['format']) : format;
-      const m: Meta = { v: 2, size: bytes.length, format: f };
-      // Like the editor: a Markdown paste without a title takes its first heading.
-      const t = title || (f === 'markdown' ? (/^#\s+(.+)$/m.exec(text)?.[1] ?? '').slice(0, TITLE_MAX) : '');
-      if (t) m.title = t;
+      let bytes: Uint8Array, m: Meta;
+      if (fi) {
+        const name =
+          typeof fi.name === 'string' && fi.name.trim() ? fi.name : fail('"file.name" must be a non-empty string.');
+        const mime = opt(fi.mime, 'string', 'file.mime', '').trim() || 'application/octet-stream';
+        const b64 = typeof fi.base64 === 'string' ? fi.base64 : fail('"file.base64" must be a string.');
+        // Refuse a huge string before decoding it: the raw bytes alone can never pass max_size.
+        if (b64.length > Math.ceil(cfg.max_size / 3) * 4)
+          fail(`The file is too large: this server accepts ${cfg.max_size} bytes after encryption.`);
+        bytes = fromB64(b64);
+        // Same envelope as the editor: the title falls back to the file name, and a blank note is left out.
+        m = { v: 2, size: bytes.length, format: 'file', title: title || name, name, mime };
+        if (text.trim()) m.note = text;
+      } else {
+        bytes = enc.encode(text);
+        const f = format === 'auto' ? (api.detect(text).toLowerCase() as Meta['format']) : format;
+        m = { v: 2, size: bytes.length, format: f };
+        // Like the editor: a Markdown paste without a title takes its first heading.
+        const t = title || (f === 'markdown' ? (/^#\s+(.+)$/m.exec(text)?.[1] ?? '').slice(0, TITLE_MAX) : '');
+        if (t) m.title = t;
+      }
       const need = api.sealedSize(m, bytes.length, pass);
       if (need > cfg.max_size)
         fail(`The paste is too large: ${need} bytes after encryption, and this server accepts ${cfg.max_size}.`);

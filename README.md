@@ -63,7 +63,7 @@ Bobine speaks English, French and Spanish:
 
 WebMCP is an experimental Chrome API that lets an AI agent in your browser use tools a page offers. When the browser has it, Bobine offers 2 tools:
 
-- `create_paste`: encrypts and uploads text through the page's own create path, and returns the link. The browser can ask you to confirm first. It never takes the upload password from the agent: you enter it in the page.
+- `create_paste`: encrypts and uploads text or a file (as base64, with an optional note) through the page's own create path, and returns the link. The browser can ask you to confirm first. It never takes the upload password from the agent: you enter it in the page.
 - `read_current_paste`: returns the paste you have already opened on screen. It never opens or burns a paste for the agent.
 
 Browsers without WebMCP see no change and never download the tool code. The site also serves [`/llms.txt`](ui/static/llms.txt), a short guide for agents.

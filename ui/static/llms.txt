@@ -22,9 +22,11 @@ In a browser with WebMCP, the page registers 2 tools.
 
 ### create_paste
 
-Encrypts text in the page and uploads it, in the same format as the editor. The browser may ask the user to confirm first.
+Encrypts text or a file in the page and uploads it, in the same format as the editor. The browser may ask the user to confirm first.
 
-- inputs: `text` (string, required), `title` (string), `format` (`auto`, `text`, `markdown` or `code`; default `auto`), `expires` (`1h`, `1d`, `1w` or `never`; default `1d`; some servers refuse `never`), `burn` (boolean, default false), `passphrase` (string).
+- inputs: `text` (string), `file` (object), `title` (string), `format` (`auto`, `text`, `markdown` or `code`; default `auto`), `expires` (`1h`, `1d`, `1w` or `never`; default `1d`; some servers refuse `never`), `burn` (boolean, default false), `passphrase` (string).
+- give `text`, or `file`: `{ "name", "mime", "base64" }`, with `name` and `base64` required. `base64` is the raw bytes in standard base64 with padding.
+- with `file`, the paste is always a file with a Download button, `format` is ignored, and `text` becomes an optional note next to the file.
 - output: `{ "link", "expires_at", "burn", "protected" }`. `expires_at` is an ISO 8601 time, or null for never.
 - errors are short English sentences: too large, too many pastes, server full, network error, or upload password needed.
 - when the server needs an upload password, the tool never takes it from you. Ask the user to enter it in the page.
