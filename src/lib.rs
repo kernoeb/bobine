@@ -37,11 +37,12 @@ const PERMISSIONS_POLICY: &str =
 const NO_INDEX: &str = "noindex, nofollow";
 const PUBLIC_MARKER: &str = "<!--bobine:public-->";
 /// Files that browsers and crawlers ask for at the site root.
-const ROOT_FILES: [&str; 4] = [
+const ROOT_FILES: [&str; 5] = [
     "favicon.ico",
     "apple-touch-icon.png",
     "manifest.webmanifest",
     "robots.txt",
+    "llms.txt",
 ];
 
 /// Returns the current Unix time in seconds. Tests pass their own clock.
@@ -73,6 +74,8 @@ pub struct Config {
     pub trust_proxy: usize,
     /// Normalised, without a trailing slash.
     pub public_url: Option<String>,
+    /// Sent as `Origin-Trial` on the HTML pages, so Chrome turns on its tools API for agents.
+    pub origin_trial_token: Option<String>,
 }
 
 impl Default for Config {
@@ -88,6 +91,7 @@ impl Default for Config {
             request_rate: 600,
             trust_proxy: 0,
             public_url: None,
+            origin_trial_token: None,
         }
     }
 }
@@ -131,6 +135,10 @@ impl Config {
         if let Some(t) = &create_token {
             check_create_token(t)?;
         }
+        let origin_trial_token = var("BOBINE_ORIGIN_TRIAL_TOKEN");
+        if let Some(t) = &origin_trial_token {
+            check_origin_trial_token(t)?;
+        }
         Ok(Config {
             addr: var("BOBINE_ADDR").unwrap_or(d.addr),
             data: var("BOBINE_DATA").map(Into::into).unwrap_or(d.data),
@@ -158,6 +166,7 @@ impl Config {
                 d.trust_proxy,
             )?,
             public_url,
+            origin_trial_token,
         })
     }
 }
@@ -173,6 +182,21 @@ pub fn check_create_token(t: &str) -> Result<(), String> {
     if !printable || t.starts_with(' ') || t.ends_with(' ') {
         return Err(
             "BOBINE_CREATE_TOKEN must use printable ASCII characters only, with no space at the start or end"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
+/// The token goes into a header as is, so it must be visible ASCII.
+///
+/// # Errors
+///
+/// Returns a message when the token has a space or any other character.
+pub fn check_origin_trial_token(t: &str) -> Result<(), String> {
+    if !t.bytes().all(|b| (0x21..=0x7e).contains(&b)) {
+        return Err(
+            "BOBINE_ORIGIN_TRIAL_TOKEN must use printable ASCII characters only, with no spaces"
                 .into(),
         );
     }
@@ -254,6 +278,8 @@ pub struct AppState {
     has_page: [bool; 3],
     /// Each page with public URL tags, when `BOBINE_PUBLIC_URL` is set.
     public_pages: [Option<Bytes>; 3],
+    /// The `Origin-Trial` header for the HTML pages, when a token is set.
+    origin_trial: Option<HeaderValue>,
     /// Zero except in tests, which slow the insert down on purpose.
     insert_delay: Duration,
 }
@@ -284,6 +310,10 @@ impl AppState {
             trust_proxy: config.trust_proxy,
             has_page,
             public_pages,
+            origin_trial: config
+                .origin_trial_token
+                .as_deref()
+                .and_then(|t| HeaderValue::from_str(t).ok()),
             insert_delay: Duration::ZERO,
         }
     }
@@ -695,6 +725,9 @@ fn html_page(st: &AppState, headers: &HeaderMap) -> Response {
         header::VARY,
         HeaderValue::from_static("accept-encoding, accept-language, cookie"),
     );
+    if let Some(t) = &st.origin_trial {
+        h.insert(header::HeaderName::from_static("origin-trial"), t.clone());
+    }
     res
 }
 
@@ -1113,6 +1146,14 @@ mod public_url_tests {
             "javascript:alert(1)",
         ] {
             assert!(normalise_public_url(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn origin_trial_token_must_be_sendable() {
+        assert!(check_origin_trial_token("AbC+/09=").is_ok());
+        for bad in ["a b", "tab\there", "caf\u{e9}", "new\nline"] {
+            assert!(check_origin_trial_token(bad).is_err(), "{bad}");
         }
     }
 

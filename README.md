@@ -59,6 +59,22 @@ Bobine speaks English, French and Spanish:
 - the language selector in the header saves your choice in the cookie for one year. The cookie holds only the language code.
 - each language has one dictionary in `ui/i18n/` (`en.ts`, `fr.ts`, `es.ts`), with the same keys. `bun check` and the build fail if a key is missing.
 
+## WebMCP (experimental)
+
+WebMCP is an experimental Chrome API that lets an AI agent in your browser use tools a page offers. When the browser has it, Bobine offers 2 tools:
+
+- `create_paste`: encrypts and uploads text through the page's own create path, and returns the link. The browser can ask you to confirm first. It never takes the upload password from the agent: you enter it in the page.
+- `read_current_paste`: returns the paste you have already opened on screen. It never opens or burns a paste for the agent.
+
+Browsers without WebMCP see no change and never download the tool code. The site also serves [`/llms.txt`](ui/static/llms.txt), a short guide for agents.
+
+Chrome turns WebMCP on with the flag `chrome://flags/#enable-webmcp-testing`, or for all visitors through an origin trial:
+
+1. register your origin, such as `https://bin.example.com`, for the WebMCP origin trial in the [Chrome origin trials console](https://developer.chrome.com/origintrials/).
+2. set `BOBINE_ORIGIN_TRIAL_TOKEN` to the token. Bobine sends it as an `Origin-Trial` header on its pages.
+
+The token only works on the origin you registered. Keep it in your deployment settings, and do not commit it. The API and tools may change while the trial runs. See [docs/api.md](docs/api.md#webmcp-experimental) for the schemas and safety rules.
+
 ## Run with Docker
 
 The image is published for amd64 and arm64 at `ghcr.io/kernoeb/bobine`. Start it with a named volume for the database:
@@ -89,18 +105,19 @@ The image runs as user `10001` and has a built-in health check (`/bobine healthc
 
 Set these environment variables. The Docker image sets `BOBINE_DATA=/data` and `BOBINE_ADDR=0.0.0.0:8080`.
 
-| Name                  | Default              | Meaning                                                                                                                             |
-| --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `BOBINE_ADDR`         | `0.0.0.0:8080`       | listen address                                                                                                                      |
-| `BOBINE_DATA`         | `./data`             | folder for the SQLite database                                                                                                      |
-| `BOBINE_MAX_SIZE`     | `10485760` (10 MiB)  | largest accepted upload, in bytes, after encryption and padding                                                                     |
-| `BOBINE_ALLOW_NEVER`  | `true`               | allow pastes that never expire (`true` or `false`)                                                                                  |
-| `BOBINE_MAX_STORAGE`  | `1073741824` (1 GiB) | total size of all stored pastes. `0` means no cap. Over it, creating a paste fails with `507`                                       |
-| `BOBINE_CREATE_TOKEN` | empty                | when set, creating a paste needs this password. Reading never needs it. Use printable ASCII only, with no space at the start or end |
-| `BOBINE_CREATE_RATE`  | `60`                 | pastes one IP address can create per hour. `0` turns the limit off                                                                  |
-| `BOBINE_REQUEST_RATE` | `600`                | requests one IP address can make per minute. `0` turns the limit off                                                                |
-| `BOBINE_TRUST_PROXY`  | `0`                  | number of reverse proxies in front of Bobine. See below                                                                             |
-| `BOBINE_PUBLIC_URL`   | empty                | public base URL, such as `https://bin.example.com`. Used for the canonical link and the link preview image                          |
+| Name                        | Default              | Meaning                                                                                                                             |
+| --------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `BOBINE_ADDR`               | `0.0.0.0:8080`       | listen address                                                                                                                      |
+| `BOBINE_DATA`               | `./data`             | folder for the SQLite database                                                                                                      |
+| `BOBINE_MAX_SIZE`           | `10485760` (10 MiB)  | largest accepted upload, in bytes, after encryption and padding                                                                     |
+| `BOBINE_ALLOW_NEVER`        | `true`               | allow pastes that never expire (`true` or `false`)                                                                                  |
+| `BOBINE_MAX_STORAGE`        | `1073741824` (1 GiB) | total size of all stored pastes. `0` means no cap. Over it, creating a paste fails with `507`                                       |
+| `BOBINE_CREATE_TOKEN`       | empty                | when set, creating a paste needs this password. Reading never needs it. Use printable ASCII only, with no space at the start or end |
+| `BOBINE_CREATE_RATE`        | `60`                 | pastes one IP address can create per hour. `0` turns the limit off                                                                  |
+| `BOBINE_REQUEST_RATE`       | `600`                | requests one IP address can make per minute. `0` turns the limit off                                                                |
+| `BOBINE_TRUST_PROXY`        | `0`                  | number of reverse proxies in front of Bobine. See below                                                                             |
+| `BOBINE_PUBLIC_URL`         | empty                | public base URL, such as `https://bin.example.com`. Used for the canonical link and the link preview image                          |
+| `BOBINE_ORIGIN_TRIAL_TOKEN` | empty                | Chrome origin trial token for WebMCP, sent on the HTML pages. See [WebMCP](#webmcp-experimental)                                    |
 
 An empty value uses the default. The server stops at start-up if a value is invalid. An expired paste gets a `404` at once, and the server deletes it from the database within a minute.
 

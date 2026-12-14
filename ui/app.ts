@@ -4,7 +4,7 @@ import type { ShjLanguage } from '@speed-highlight/core';
 
 // The JSON at the start of the envelope, see docs/api.md.
 type Format = 'text' | 'markdown' | 'code' | 'file';
-type Meta = {
+export type Meta = {
   v: 2;
   size: number;
   format: Format;
@@ -15,7 +15,7 @@ type Meta = {
   lang?: string;
 };
 // Replies of /api/config, POST /api/pastes and /api/pastes/{id}/meta.
-type Config = { max_size: number; allow_never: boolean; create_token_required: boolean };
+export type Config = { max_size: number; allow_never: boolean; create_token_required: boolean };
 type Created = { id: string; delete_token: string; expires_at: number | null };
 type PasteMeta = { size: number; burn: boolean; protected: boolean; created_at: number; expires_at: number | null };
 // The clear start of an upload: version and flags, salt, IV, then the ciphertext.
@@ -36,8 +36,12 @@ type Pending = {
   buf: ArrayBuffer | null;
   reading?: boolean;
 };
-type Read = { id: string; k: string; meta: PasteMeta; m: Meta; body: Uint8Array<ArrayBuffer>; text: string };
+export type Read = { id: string; k: string; meta: PasteMeta; m: Meta; body: Uint8Array<ArrayBuffer>; text: string };
 type Made = { id: string; token: string; link?: string };
+// The result of upload(): a confirmed paste, or why it failed.
+export type Sent =
+  | { id: string; delete_token: string; expires_at: number | null; key: string; link: string }
+  | { fail: 'auth' | 'net' | 'rate' | 'full' | 'big' | 'refused' | 'confirm'; r?: Response; se?: string };
 type Var = string | number | undefined | (() => string);
 type Vars = Record<string, Var>;
 // A fact is plain text, or [key, vars] to translate.
@@ -620,7 +624,7 @@ function err(k?: Key | '', v?: Vars) {
 // Limits come from the server. The defaults match its own, and its 413 has the last word.
 let cfg: Config = { max_size: 10485760, allow_never: true, create_token_required: false },
   tooBig = false;
-const loadCfg = () =>
+const loadCfg = (): Promise<void> =>
   fetch('/api/config')
     .then((r) => (r.ok ? r.json() : null))
     .then((c: Partial<Config> | null) => {
@@ -635,7 +639,7 @@ const loadCfg = () =>
       checkFile();
     })
     .catch(() => {});
-loadCfg();
+const cfgReady = loadCfg();
 // The upload password stays in memory, and on this device only when the user asks.
 let ctoken = '';
 try {
@@ -712,7 +716,9 @@ function buildMeta(n: number) {
   return m;
 }
 // Upload size before padding. Padding never pushes it over the limit.
-const sealed = (n: number) => 4 + enc.encode(JSON.stringify(buildMeta(n))).length + n + overhead(!!$('pass').value);
+const sealedSize = (m: Meta, n: number, pass: string | boolean) =>
+  4 + enc.encode(JSON.stringify(m)).length + n + overhead(pass);
+const sealed = (n: number) => sealedSize(buildMeta(n), n, !!$('pass').value);
 // Exact bytes when rounding would print the same number twice.
 const tooLarge = (n: number): [Key, Vars] => {
   const s = (x: number) => (size(n) === size(cfg.max_size) ? t('bytes', { n: x }) : size(x));
@@ -754,54 +760,30 @@ async function make() {
     const f = fmtNow(),
       m = buildMeta(bytes.length),
       ttl = m.title;
-    const { body, key, token } = await seal(m, bytes, pass);
     const burn = $('burn').checked,
       e = getExp();
-    const h: Record<string, string> = { 'Content-Type': 'application/octet-stream', 'X-Read-Token': token };
-    if (ctoken) h['X-Create-Token'] = ctoken;
-    let r: Response;
-    try {
-      r = await fetch(`/api/pastes?expires=${secs[e]}&burn=${burn ? 1 : 0}&protected=${pass ? 1 : 0}`, {
-        method: 'POST',
-        headers: h,
-        body,
-      });
-    } catch (x) {
-      return err('err.net');
-    }
-    if (r.status === 401) {
-      forgetToken();
-      cfg.create_token_required = true;
-      return askAuth('auth.wrong');
-    }
-    if (r.status === 429) return err('err.rate', { when: later(r) });
-    if (r.status === 507) return err('err.full');
-    // Our limit was wrong, so read the server's again before saying what it is.
-    if (r.status === 413) {
-      await loadCfg();
-      return err(...tooLarge(bytes.length));
-    }
-    if (!r.ok) {
+    const j = await upload(m, bytes, pass, burn, e);
+    if ('fail' in j) {
+      if (j.fail === 'auth') return askAuth('auth.wrong');
+      if (j.fail === 'rate') return err('err.rate', { when: later(j.r!) });
+      if (j.fail === 'full') return err('err.full');
+      if (j.fail === 'big') return err(...tooLarge(bytes.length));
+      if (j.fail === 'net') return err('err.net');
+      if (j.fail === 'confirm') return err('err.confirm');
       // The server explains in English only.
-      const se = (await r.json().catch(() => null))?.error;
-      if (se && LANG === 'en') {
-        raw($('err'), se);
+      if (j.se && LANG === 'en') {
+        raw($('err'), j.se);
         $('err').hidden = false;
         return;
       }
       return err('err.refused');
     }
-    const j: Created = await r.json();
-    // A new paste stays pending, and unreadable, until confirmed. No confirm, no link.
-    if (!(await confirmPaste(j.id, j.delete_token))) return err('err.confirm');
-    made = { id: j.id, token: j.delete_token };
-    const link = location.origin + '/' + j.id + '#' + key,
-      w = () => t(('dur.' + exps[e]) as Key);
-    made.link = link;
+    made = { id: j.id, token: j.delete_token, link: j.link };
+    const w = () => t(('dur.' + exps[e]) as Key);
     const u = $('url');
     u.textContent = location.origin + '/' + j.id;
     const k = document.createElement('span');
-    k.textContent = '#' + key;
+    k.textContent = '#' + j.key;
     u.append(k);
     if (ttl) raw($('sum'), ttl);
     else say($('sum'), 'made.untitled');
@@ -825,6 +807,39 @@ async function make() {
     btn.disabled = tooBig;
     say(btn, 'make');
   }
+}
+// The one create path, shared by the editor and the WebMCP tool. It never touches the screen.
+async function upload(m: Meta, bytes: Uint8Array, pass: string, burn: boolean, e: number): Promise<Sent> {
+  const { body, key, token } = await seal(m, bytes, pass);
+  const h: Record<string, string> = { 'Content-Type': 'application/octet-stream', 'X-Read-Token': token };
+  if (ctoken) h['X-Create-Token'] = ctoken;
+  let r: Response;
+  try {
+    r = await fetch(`/api/pastes?expires=${secs[e]}&burn=${burn ? 1 : 0}&protected=${pass ? 1 : 0}`, {
+      method: 'POST',
+      headers: h,
+      body,
+    });
+  } catch (x) {
+    return { fail: 'net' };
+  }
+  if (r.status === 401) {
+    forgetToken();
+    cfg.create_token_required = true;
+    return { fail: 'auth' };
+  }
+  if (r.status === 429) return { fail: 'rate', r };
+  if (r.status === 507) return { fail: 'full' };
+  // Our limit was wrong, so read the server's again before saying what it is.
+  if (r.status === 413) {
+    await loadCfg();
+    return { fail: 'big' };
+  }
+  if (!r.ok) return { fail: 'refused', se: (await r.json().catch(() => null))?.error };
+  const j: Created = await r.json();
+  // A new paste stays pending, and unreadable, until confirmed. No confirm, no link.
+  if (!(await confirmPaste(j.id, j.delete_token))) return { fail: 'confirm' };
+  return { ...j, key, link: location.origin + '/' + j.id + '#' + key };
 }
 // Confirming twice is harmless, so network errors, 429 and 5xx are retried. 404 means the paste is gone.
 async function confirmPaste(id: string, token: string) {
@@ -1189,3 +1204,19 @@ $('langsel').addEventListener('change', (e) => setLang((e.target as HTMLSelectEl
 
 refresh();
 route();
+// WebMCP lets an AI agent in the browser call tools on this page. It is experimental,
+// so browsers without it never fetch the tool code.
+if ('modelContext' in document)
+  cfgReady
+    .then(() => import('./webmcp.ts'))
+    .then((w) =>
+      w.register({
+        cfg: () => cfg,
+        hasToken: () => !!ctoken,
+        sealedSize,
+        detect,
+        upload,
+        shown: () => (view === 'read' ? cur : null),
+      }),
+    )
+    .catch(() => {});

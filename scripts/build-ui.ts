@@ -10,7 +10,7 @@ const dist = join(root, 'dist');
 const THEME_TAG = '<script src="/assets/theme.ts"></script>';
 const MARKER = '<!--bobine:public-->';
 // Served at the site root by fixed name (see docs/api.md). Bun cannot resolve them, so they skip the bundler.
-const ROOT_FILES = ['favicon.ico', 'apple-touch-icon.png', 'manifest.webmanifest', 'robots.txt'];
+const ROOT_FILES = ['favicon.ico', 'apple-touch-icon.png', 'manifest.webmanifest', 'robots.txt', 'llms.txt'];
 // Served under /assets/ by fixed name: the preview image and the manifest icons.
 const FIXED_ASSETS = ['og.png', 'icon-192.png', 'icon-512.png'];
 const ROOT_LINK = new RegExp(

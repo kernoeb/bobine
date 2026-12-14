@@ -62,7 +62,7 @@ async fn run(config: Config) -> Result<(), String> {
     eprintln!(
         "bobine {} listening on {} (data: {}, max size: {} bytes, max storage: {} bytes, \
          never expires: {}, create token: {}, create rate: {}/h, request rate: {}/min, \
-         trusted proxies: {}, public URL: {})",
+         trusted proxies: {}, public URL: {}, origin trial: {})",
         env!("CARGO_PKG_VERSION"),
         config.addr,
         config.data.display(),
@@ -78,6 +78,11 @@ async fn run(config: Config) -> Result<(), String> {
         limit(config.request_rate),
         config.trust_proxy,
         config.public_url.as_deref().unwrap_or("none"),
+        if config.origin_trial_token.is_some() {
+            "on"
+        } else {
+            "off"
+        },
     );
     bobine::serve(
         listener,

@@ -17,6 +17,7 @@ Bobine is one Rust binary. It serves the web page and a small JSON API. The brow
 | GET    | `/apple-touch-icon.png`    | `dist/apple-touch-icon.png`                              |
 | GET    | `/manifest.webmanifest`    | `dist/manifest.webmanifest`                              |
 | GET    | `/robots.txt`              | `dist/robots.txt`                                        |
+| GET    | `/llms.txt`                | `dist/llms.txt`, a short guide for AI agents             |
 | GET    | `/health`                  | `200 ok`, as plain text                                  |
 | GET    | `/api/config`              | the limits the page needs before it uploads              |
 | POST   | `/api/pastes`              | create a paste                                           |
@@ -27,7 +28,7 @@ Bobine is one Rust binary. It serves the web page and a small JSON API. The brow
 
 An id is 10 characters of base62 (`[0-9A-Za-z]`), from a cryptographic random source.
 
-The 4 root files (`favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest`, `robots.txt`) keep fixed names in `dist/`, without a hash, because browsers and crawlers ask for them by name.
+The 5 root files (`favicon.ico`, `apple-touch-icon.png`, `manifest.webmanifest`, `robots.txt`, `llms.txt`) keep fixed names in `dist/`, without a hash, because browsers, crawlers and agents ask for them by name. All but the PNG get `.br` and `.gz` copies when compression makes them smaller, and all get `Cache-Control: public, max-age=300`.
 
 ### Config: `GET /api/config`
 
@@ -121,18 +122,19 @@ Titles, formats, file names and sizes are inside the encryption, so the server n
 
 ## Settings (environment variables)
 
-| Name                  | Default              | Meaning                                                                                                                                                                        |
-| --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `BOBINE_ADDR`         | `0.0.0.0:8080`       | listen address                                                                                                                                                                 |
-| `BOBINE_DATA`         | `./data`             | folder for the SQLite database                                                                                                                                                 |
-| `BOBINE_MAX_SIZE`     | `10485760` (10 MiB)  | largest accepted body, in bytes                                                                                                                                                |
-| `BOBINE_ALLOW_NEVER`  | `true`               | accept `expires=0`                                                                                                                                                             |
-| `BOBINE_MAX_STORAGE`  | `1073741824` (1 GiB) | total size of all stored pastes; `0` means no cap. Over it, create gets `507`                                                                                                  |
-| `BOBINE_CREATE_TOKEN` | empty                | when set, creating a paste needs this value in `X-Create-Token`. Reading never needs it. Use printable ASCII only, with no space at the start or end                           |
-| `BOBINE_CREATE_RATE`  | `60`                 | pastes one IP address can create per hour; `0` turns the limit off                                                                                                             |
-| `BOBINE_REQUEST_RATE` | `600`                | requests one IP address can make per minute, on every route; `0` turns the limit off                                                                                           |
-| `BOBINE_TRUST_PROXY`  | `0`                  | number of reverse proxies in front of Bobine. With `1`, the client IP is the last address in `X-Forwarded-For`. With `0`, the socket address is used and the header is ignored |
-| `BOBINE_PUBLIC_URL`   | empty                | the public base URL, such as `https://bin.example.com`. When set, the page gets a canonical link and full URLs for the link preview image                                      |
+| Name                        | Default              | Meaning                                                                                                                                                                        |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BOBINE_ADDR`               | `0.0.0.0:8080`       | listen address                                                                                                                                                                 |
+| `BOBINE_DATA`               | `./data`             | folder for the SQLite database                                                                                                                                                 |
+| `BOBINE_MAX_SIZE`           | `10485760` (10 MiB)  | largest accepted body, in bytes                                                                                                                                                |
+| `BOBINE_ALLOW_NEVER`        | `true`               | accept `expires=0`                                                                                                                                                             |
+| `BOBINE_MAX_STORAGE`        | `1073741824` (1 GiB) | total size of all stored pastes; `0` means no cap. Over it, create gets `507`                                                                                                  |
+| `BOBINE_CREATE_TOKEN`       | empty                | when set, creating a paste needs this value in `X-Create-Token`. Reading never needs it. Use printable ASCII only, with no space at the start or end                           |
+| `BOBINE_CREATE_RATE`        | `60`                 | pastes one IP address can create per hour; `0` turns the limit off                                                                                                             |
+| `BOBINE_REQUEST_RATE`       | `600`                | requests one IP address can make per minute, on every route; `0` turns the limit off                                                                                           |
+| `BOBINE_TRUST_PROXY`        | `0`                  | number of reverse proxies in front of Bobine. With `1`, the client IP is the last address in `X-Forwarded-For`. With `0`, the socket address is used and the header is ignored |
+| `BOBINE_PUBLIC_URL`         | empty                | the public base URL, such as `https://bin.example.com`. When set, the page gets a canonical link and full URLs for the link preview image                                      |
+| `BOBINE_ORIGIN_TRIAL_TOKEN` | empty                | a Chrome origin trial token. When set, `GET /` and `GET /{id}` send it as `Origin-Trial`, which turns on WebMCP for visitors in Chrome. Printable ASCII only, no spaces        |
 
 Rate limit state lives in memory, with a fixed maximum number of tracked addresses, so it cannot grow without bound.
 
@@ -162,11 +164,58 @@ Because of this policy, the page has no inline script and no inline style, and e
 
 ## Search engines and link previews
 
-- `robots.txt` allows only the home page and its assets: `User-agent: *`, `Allow: /$`, `Allow: /assets/`, `Disallow: /`.
+- `robots.txt` allows only the home page, its assets and `llms.txt`: `User-agent: *`, `Allow: /$`, `Allow: /assets/`, `Allow: /llms.txt`, `Disallow: /`.
 - the page has a `description` meta tag, Open Graph and Twitter card tags, `theme-color` for light and dark, and a link to the manifest.
 - the preview is the same for every paste. A shared link never shows a title or any content.
 - the preview image is `dist/og.png`, 1200 × 630, referenced as `/assets/og.png` with a fixed name.
 - the build writes the comment `<!--bobine:public-->` in `<head>`. When `BOBINE_PUBLIC_URL` is set, the server replaces it at startup with `<link rel="canonical" href="{url}/">`, `<meta property="og:url" content="{url}/">` and `<meta property="og:image" content="{url}/assets/og.png">`, plus the Twitter image tag. When it is not set, the comment stays and no absolute URL is written.
+
+## WebMCP (experimental)
+
+WebMCP is an experimental Chrome API. It lets an AI agent in the browser call tools that a page registers. Chrome offers it from version 149 in an origin trial, or with the flag `chrome://flags/#enable-webmcp-testing`.
+
+- the page checks `'modelContext' in document`. Without it, nothing changes and the tool code is never fetched.
+- with it, the page lazily imports `ui/webmcp.ts` once `/api/config` has answered, and registers 2 tools with `document.modelContext.registerTool`. An `AbortController` signal is kept, so aborting it removes both tools.
+- the tools add no visible text, and need no CSP change. The `tools` Permissions-Policy defaults to `self`, and our `Permissions-Policy` header leaves it alone.
+- a tool error is thrown as an `Error` with a short English message.
+
+### `create_paste`
+
+Annotations: `consequentialHint: true`, so the browser can ask the user to confirm.
+
+Input schema (JSON Schema, `additionalProperties: false`):
+
+| Field        | Type    | Default | Meaning                                                                          |
+| ------------ | ------- | ------- | -------------------------------------------------------------------------------- |
+| `text`       | string  |         | required, not blank                                                              |
+| `title`      | string  |         | at most 120 characters. A Markdown paste without one takes its first `#` heading |
+| `format`     | enum    | `auto`  | `auto`, `text`, `markdown` or `code`. `auto` uses the editor's own guess         |
+| `expires`    | enum    | `1d`    | `1h`, `1d`, `1w` or `never`. `never` is refused when `allow_never` is false      |
+| `burn`       | boolean | `false` | delete on first read                                                             |
+| `passphrase` | string  |         | optional second secret                                                           |
+
+Output: `{ "link": "https://bin.example.com/{id}#{key}", "expires_at": "2026-12-16T10:00:00.000Z", "burn": false, "protected": false }`. `expires_at` is ISO 8601, or `null` for never.
+
+Rules:
+
+- it calls the page's own create path (`upload()` in `app.ts`): same envelope, padding, encryption, read token, create and confirm. A paste made by the tool cannot be told apart from one made in the editor.
+- it never reads or changes the editor, and never changes the screen.
+- it checks `max_size` before it encrypts, like the editor.
+- it never accepts the upload password. When `create_token_required` is true and the user has not entered the password in the page, or the server refuses the saved one, it returns an error asking the user to enter it in the page.
+- errors cover: empty text, bad input, too large (before upload or `413`), `never` not allowed, upload password needed, `429` (with the `Retry-After` delay), `507`, a network error, a failed confirm, and any other server refusal.
+
+### `read_current_paste`
+
+Annotations: `readOnlyHint: true`, `untrustedContentHint: true`. No input.
+
+- for text, Markdown or code: `{ "title", "format", "lang", "text" }`. `title` and `lang` may be `null`.
+- for a file: `{ "title", "format": "file", "name", "mime", "size", "note" }`. It never returns the file bytes.
+- it returns only a paste already decrypted and shown on screen. On the editor, the passphrase screen, the burn warning or an error screen, it returns an error that asks the user to open the paste first.
+- it never fetches, opens or burns a paste.
+
+### Origin trial
+
+`BOBINE_ORIGIN_TRIAL_TOKEN` adds the `Origin-Trial` header to the HTML pages only, not to the API, assets or root files. A token is tied to one origin, so each server needs its own. An invalid value stops the server at start-up.
 
 ## Languages
 

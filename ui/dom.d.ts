@@ -25,3 +25,19 @@ interface HTMLElement {
 interface Element {
   setAttribute(qualifiedName: string, value: string | boolean): void;
 }
+
+// WebMCP, an experimental Chrome API that lets an AI agent in the browser call tools on the page.
+interface ModelContextTool {
+  name: string;
+  description: string;
+  inputSchema?: object;
+  outputSchema?: object;
+  annotations?: { readOnlyHint?: boolean; consequentialHint?: boolean; untrustedContentHint?: boolean };
+  execute(input: Record<string, unknown>, client: { signal?: AbortSignal }): unknown;
+}
+interface ModelContext {
+  registerTool(tool: ModelContextTool, options?: { signal?: AbortSignal }): Promise<void> | void;
+}
+interface Document {
+  readonly modelContext?: ModelContext;
+}

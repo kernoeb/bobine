@@ -690,6 +690,7 @@ async fn root_files_are_served_with_their_types() {
             "manifest.webmanifest",
         ),
         ("/robots.txt", "text/plain; charset=utf-8", "robots.txt"),
+        ("/llms.txt", "text/plain; charset=utf-8", "llms.txt"),
     ];
     for (uri, ct, file) in cases {
         let (status, h, body) = get(&t.app, uri).await;
@@ -722,6 +723,13 @@ async fn root_files_are_served_with_their_types() {
     assert!(!h.contains_key(header::CONTENT_ENCODING));
     let robots = String::from_utf8(fixture("robots.txt")).unwrap();
     assert!(robots.contains("Disallow: /"));
+    let (_, h, body) = get(&t.app, "/llms.txt").await;
+    assert_eq!(h[header::CONTENT_TYPE], "text/plain; charset=utf-8");
+    assert!(
+        String::from_utf8(body.to_vec())
+            .unwrap()
+            .starts_with("# Bobine")
+    );
 }
 
 #[tokio::test]
@@ -1097,6 +1105,7 @@ async fn robots_tag_only_on_paste_and_api_routes() {
         "/assets/logo.svg",
         "/favicon.ico",
         "/robots.txt",
+        "/llms.txt",
         "/manifest.webmanifest",
     ] {
         let (status, h, _) = get(&t.app, uri).await;
@@ -1633,4 +1642,30 @@ async fn rows_from_before_confirm_count_as_confirmed() {
         )
         .unwrap();
     assert_eq!((version, bytes), (3, 2));
+}
+
+#[tokio::test]
+async fn origin_trial_header_is_only_on_pages() {
+    let with = test_app_with(|c| c.origin_trial_token = Some("test-token".into()));
+    let without = test_app(true);
+    let (id, _) = create_ok(&with.app, "expires=3600", b"123").await;
+    for uri in ["/", "/abc123XYZ0"] {
+        let (status, h, _) = get(&with.app, uri).await;
+        assert_eq!(status, StatusCode::OK, "{uri}");
+        assert_eq!(h["origin-trial"], "test-token", "{uri}");
+        let (_, h, _) = get(&without.app, uri).await;
+        assert!(h.get("origin-trial").is_none(), "{uri}");
+    }
+    for uri in [
+        "/api/config".to_string(),
+        format!("/api/pastes/{id}/meta"),
+        "/health".into(),
+        "/favicon.ico".into(),
+        "/robots.txt".into(),
+        "/assets/app-a1b2c3d4.js".into(),
+        "/not-an-id".into(),
+    ] {
+        let (_, h, _) = get(&with.app, &uri).await;
+        assert!(h.get("origin-trial").is_none(), "{uri}");
+    }
 }

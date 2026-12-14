@@ -5,9 +5,9 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 ## Layout
 
 - `src/`: the Rust server. `lib.rs` has routes and config, `limit.rs` rate limits and client IP, `db.rs` SQLite, `assets.rs` embedded files, `main.rs` start-up and `healthcheck`.
-- `ui/`: the frontend. Strict TypeScript and CSS, no framework. `app.ts` is the app, `md.ts` Markdown, `tt.ts` the Trusted Types policy, `entity.ts` a replacement for an npm module, `theme.ts` the theme script (built on its own, so it blocks first paint), `dom.d.ts` the browser APIs that TypeScript's DOM library lacks.
+- `ui/`: the frontend. Strict TypeScript and CSS, no framework. `app.ts` is the app, `md.ts` Markdown, `tt.ts` the Trusted Types policy, `entity.ts` a replacement for an npm module, `theme.ts` the theme script (built on its own, so it blocks first paint), `webmcp.ts` the experimental WebMCP tools (imported only when the browser has the API), `dom.d.ts` the browser APIs that TypeScript's DOM library lacks.
 - `ui/i18n/`: one dictionary per language (`en.ts`, `fr.ts`, `es.ts`). `en.ts` defines the `Dict` type, and the other two must match it, so a missing or extra key fails `bun check`. The build writes one page per language: `dist/index.html`, `index.fr.html`, `index.es.html`.
-- `ui/static/`: files served by fixed name (favicon, apple-touch-icon, manifest, robots.txt, icons, `og.png`).
+- `ui/static/`: files served by fixed name (favicon, apple-touch-icon, manifest, robots.txt, llms.txt, icons, `og.png`).
 - `package.json`, `bun.lock`: the page libraries (micromark, DOMPurify, speed-highlight). There is no `ui/vendor/`.
 - `tsconfig.json`: strict type-check settings for `ui/`. Bun builds the code, and `bun check` only checks it.
 - `bunfig.toml`: the `bun fmt` settings. `ui/index.html` and the Rust code are not formatted by it.
