@@ -30,9 +30,9 @@ textarea::placeholder{color:var(--dim)}
 .seg button{border:0;background:none;color:var(--dim);font:inherit;font-size:14px;padding:0 12px;height:36px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .seg button i{font-style:normal;color:var(--dim)}
-/* The pressed theme follows the root attribute, so it is right before app.js runs. */
+/* The pressed theme follows the root attribute, so it is right before app.ts runs. */
 :root:not([data-theme]) #theme [data-t=system],:root[data-theme=light] #theme [data-t=light],:root[data-theme=dark] #theme [data-t=dark]{background:var(--soft);color:var(--ink)}
-/* Until app.js routes, a paste link shows an empty page, and "/" shows the editor as focused. */
+/* Until app.ts routes, a paste link shows an empty page, and "/" shows the editor as focused. */
 :root[data-boot=paste] section.on,:root[data-boot=paste] footer{display:none}
 :root[data-boot=create] #txt{border-color:var(--dim)}
 #exp.nonever [data-i="3"]{display:none}

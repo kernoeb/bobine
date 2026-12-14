@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun scripts/build-ui.ts"
+    "build": "bun scripts/build-ui.ts",
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@speed-highlight/core": "2.2.3",

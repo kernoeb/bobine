@@ -1,6 +1,6 @@
 // UI text. A value is a string with {name} slots, or {one, other} for a count {n}.
-// The build writes the static keys into dist/index.html; app.js uses all of them.
-export default {
+// The build writes the static keys into dist/index.html; app.ts uses all of them.
+const en = {
   'meta.desc': 'Share text, code and files with end-to-end encryption. The key stays in the link, so the server cannot read them.',
   'meta.short': 'Encrypted pastes that the server cannot read.',
   'nav.new': 'New',
@@ -143,4 +143,11 @@ export default {
   'msg.busy.x': 'The server gets too many requests from your address. Reload the page {when}.',
   'msg.insecure': 'This page needs a secure connection',
   'msg.insecure.x': 'Your browser only decrypts on HTTPS. Open this link with https:// at the start.',
-};
+} satisfies Record<string, string | Plural>;
+export default en;
+
+// A count text has a form per plural category, and "other" is the fallback.
+export type Plural = Partial<Record<Intl.LDMLPluralRule, string>> & {other: string};
+export type Key = keyof typeof en;
+// Every language has exactly the English keys, with a count text where English has one.
+export type Dict = {[K in Key]: (typeof en)[K] extends string ? string : Plural};

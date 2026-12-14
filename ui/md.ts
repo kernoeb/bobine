@@ -6,7 +6,7 @@ import {gfmStrikethrough, gfmStrikethroughHtml} from 'micromark-extension-gfm-st
 import {gfmTable, gfmTableHtml} from 'micromark-extension-gfm-table';
 import {gfmTaskListItem, gfmTaskListItemHtml} from 'micromark-extension-gfm-task-list-item';
 
-export const markdown = src => micromark(src, {
+export const markdown = (src: string) => micromark(src, {
   extensions: [gfmAutolinkLiteral(), gfmStrikethrough(), gfmTable(), gfmTaskListItem()],
   htmlExtensions: [gfmAutolinkLiteralHtml(), gfmStrikethroughHtml(), gfmTableHtml(), gfmTaskListItemHtml()],
 });

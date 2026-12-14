@@ -57,7 +57,7 @@ Bobine speaks English, French and Spanish:
 - the server picks the page language from a `bobine_lang` cookie, then from your browser's `Accept-Language`, then falls back to English.
 - the page is already in the right language at the first paint. The build writes one page per language: `index.html`, `index.fr.html` and `index.es.html`.
 - the language selector in the header saves your choice in the cookie for one year. The cookie holds only the language code.
-- each language has one dictionary in `ui/i18n/` (`en.js`, `fr.js`, `es.js`), with the same keys. The build fails if a key is missing.
+- each language has one dictionary in `ui/i18n/` (`en.ts`, `fr.ts`, `es.ts`), with the same keys. `bun check` and the build fail if a key is missing.
 
 ## Run with Docker
 

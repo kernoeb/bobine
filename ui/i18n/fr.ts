@@ -1,4 +1,6 @@
-// Texte de l'interface en français. Mêmes clés que en.js.
+// Texte de l'interface en français. Mêmes clés que en.ts.
+import type {Dict} from './en.ts';
+
 export default {
   'meta.desc': "Partagez du texte, du code et des fichiers chiffrés de bout en bout. La clé de déchiffrement reste dans le lien et n'est jamais envoyée au serveur.",
   'meta.short': 'Des documents chiffrés que le serveur ne peut pas lire.',
@@ -142,4 +144,4 @@ export default {
   'msg.busy.x': 'Le serveur reçoit trop de requêtes depuis votre adresse IP. Rechargez la page {when}.',
   'msg.insecure': 'Connexion sécurisée nécessaire',
   'msg.insecure.x': 'Votre navigateur déchiffre uniquement en HTTPS. Ouvrez ce lien avec https:// au début.',
-};
+} satisfies Dict;

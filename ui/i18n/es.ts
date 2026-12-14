@@ -1,4 +1,6 @@
-// Texto de la interfaz en español, tuteando. Mismas claves que en.js.
+// Texto de la interfaz en español, tuteando. Mismas claves que en.ts.
+import type {Dict} from './en.ts';
+
 export default {
   'meta.desc': 'Comparte texto, código y archivos con cifrado de extremo a extremo. La clave se queda en el enlace y nunca llega al servidor.',
   'meta.short': 'Documentos cifrados que el servidor no puede leer.',
@@ -142,4 +144,4 @@ export default {
   'msg.busy.x': 'El servidor recibe demasiadas solicitudes desde tu dirección IP. Vuelve a cargar la página {when}.',
   'msg.insecure': 'Esta página necesita una conexión segura',
   'msg.insecure.x': 'Tu navegador solo descifra con HTTPS. Abre este enlace con https:// al principio.',
-};
+} satisfies Dict;

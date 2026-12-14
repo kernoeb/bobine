@@ -7,7 +7,7 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 const root = join(import.meta.dir, "..");
 const ui = join(root, "ui");
 const dist = join(root, "dist");
-const THEME_TAG = '<script src="/assets/theme.js"></script>';
+const THEME_TAG = '<script src="/assets/theme.ts"></script>';
 const MARKER = "<!--bobine:public-->";
 // Served at the site root by fixed name (see docs/api.md). Bun cannot resolve them, so they skip the bundler.
 const ROOT_FILES = ["favicon.ico", "apple-touch-icon.png", "manifest.webmanifest", "robots.txt"];
@@ -24,15 +24,15 @@ if (!existsSync(join(root, "node_modules"))) fail("run bun install first");
 rmSync(dist, { recursive: true, force: true });
 
 // Bun cannot resolve the absolute /assets/ URLs the page uses, so it builds a copy with relative ones.
-// theme.js leaves the bundle: Bun would merge it into the deferred module and the saved theme would flash.
+// theme.ts leaves the bundle: Bun would merge it into the deferred module and the saved theme would flash.
 // The copy sits inside the project so npm imports resolve from node_modules.
 const stage = mkdtempSync(join(root, ".ui-stage-"));
 // decode-named-character-reference's browser build writes innerHTML outside any Trusted Types policy.
-// The copy in the stage shares tt.js with app.js, so the page creates its policy only once.
+// The copy in the stage shares tt.ts with app.ts, so the page creates its policy only once.
 const noRawHtml: Bun.BunPlugin = {
   name: "trusted-types-entities",
   setup(b) {
-    b.onResolve({ filter: /^decode-named-character-reference$/ }, () => ({ path: join(stage, "entity.js") }));
+    b.onResolve({ filter: /^decode-named-character-reference$/ }, () => ({ path: join(stage, "entity.ts") }));
   },
 };
 let rootLinks = "";
@@ -45,7 +45,7 @@ try {
   rootLinks = (html.match(ROOT_LINK) ?? []).join("").replace(/\n/g, "");
   html = html.replace(ROOT_LINK, "").replace(THEME_TAG, "").replaceAll('"/assets/', '"./');
   writeFileSync(join(stage, "index.html"), html);
-  for (const f of readdirSync(ui)) if (/\.(js|css|svg)$/.test(f)) cpSync(join(ui, f), join(stage, f));
+  for (const f of readdirSync(ui)) if (/\.(ts|css|svg)$/.test(f)) cpSync(join(ui, f), join(stage, f));
   cpSync(join(ui, "i18n"), join(stage, "i18n"), { recursive: true });
   const page = await Bun.build({
     entrypoints: [join(stage, "index.html")],
@@ -70,7 +70,7 @@ try {
   rmSync(stage, { recursive: true, force: true });
 }
 
-const theme = await Bun.build({ entrypoints: [join(ui, "theme.js")], outdir: dist, minify: true, naming: "[name]-[hash].[ext]" });
+const theme = await Bun.build({ entrypoints: [join(ui, "theme.ts")], outdir: dist, minify: true, naming: "[name]-[hash].[ext]" });
 if (!theme.success) fail(theme.logs.map(String).join("\n"));
 const themeFile = relative(dist, theme.outputs[0].path);
 
@@ -86,16 +86,16 @@ if (!out.includes(MARKER)) fail("the build dropped " + MARKER);
 // One page per language, with the static text already translated, so nothing changes after first paint.
 const LANGS = ["en", "fr", "es"];
 const dicts: Record<string, Record<string, unknown>> = {};
-for (const l of LANGS) dicts[l] = (await import(join(ui, "i18n", l + ".js"))).default;
+for (const l of LANGS) dicts[l] = (await import(join(ui, "i18n", l + ".ts"))).default;
 for (const l of LANGS) {
-  for (const k of Object.keys(dicts.en)) if (!(k in dicts[l])) fail(`ui/i18n/${l}.js has no key ${k}`);
-  for (const k of Object.keys(dicts[l])) if (!(k in dicts.en)) fail(`ui/i18n/${l}.js has an unknown key ${k}`);
+  for (const k of Object.keys(dicts.en)) if (!(k in dicts[l])) fail(`ui/i18n/${l}.ts has no key ${k}`);
+  for (const k of Object.keys(dicts[l])) if (!(k in dicts.en)) fail(`ui/i18n/${l}.ts has an unknown key ${k}`);
 }
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 for (const l of LANGS) {
   const d = dicts[l];
   const t = (k: string) => {
-    if (typeof d[k] !== "string") fail(`static key ${k} is missing or not plain text in ${l}.js`);
+    if (typeof d[k] !== "string") fail(`static key ${k} is missing or not plain text in ${l}.ts`);
     return d[k] as string;
   };
   const page = await new HTMLRewriter()
