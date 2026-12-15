@@ -12,6 +12,7 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 - `tsconfig.json`: strict type-check settings for `ui/`. Bun builds the code, and `bun check` only checks it.
 - `bunfig.toml`: the `bun fmt` settings. `ui/index.html` and the Rust code are not formatted by it.
 - `scripts/build-ui.ts`: builds `ui/` into `dist/` with lazy chunks, `.br` and `.gz` copies, and `dist/LICENSES.txt`.
+- `scripts/dev.ts`: `bun dev`. Runs the server and rebuilds `ui/` after each save. It does not watch `src/`.
 - `build.rs`: needs `dist/` and fails with a clear message if it is missing.
 - `tests/`: `api.rs`, `assets.rs`, `server.rs`. `tests/fixtures/dist/` is a small built page.
 - `docs/api.md`: the API and data format. `docs/mockup.html`: the approved design.
@@ -25,6 +26,7 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 
 ```sh
 bun install && bun scripts/build-ui.ts       # build ui/ into dist/
+bun dev                                      # build ui/, run the server, rebuild ui/ on save (--open opens the browser)
 bun check                                    # type-check ui/, must report no errors
 bun fmt                                      # format ui/, scripts/, config and Markdown (see bunfig.toml)
 bun fmt --check                              # fail if a file needs formatting

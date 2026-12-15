@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "bun scripts/dev.ts",
     "build": "bun scripts/build-ui.ts",
     "typecheck": "bun check"
   },

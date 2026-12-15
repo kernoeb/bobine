@@ -166,13 +166,14 @@ The binary is `target/release/bobine`. Run it with no argument to start the serv
 ## Development
 
 ```sh
+bun dev                                      # runs the server, rebuilds ui/ after each save
 cargo run                                    # serves on 0.0.0.0:8080, data in ./data
 cargo test                                   # no Bun needed
 cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-Tests use the `test-ui` feature, which embeds `tests/fixtures/dist/` instead of `dist/`. Run `bun scripts/build-ui.ts` again after you change `ui/`. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Tests use the `test-ui` feature, which embeds `tests/fixtures/dist/` instead of `dist/`. `bun dev` shows the link to the page, and `bun dev --open` also opens it in your browser. It rebuilds `ui/` when you save, then you reload the page. Restart it after you change `src/`. With `cargo run`, run `bun scripts/build-ui.ts` again after you change `ui/`. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Licence
 
