@@ -1,5 +1,7 @@
 :root {
   color-scheme: light dark;
+  /* Browsers draw taps in blue by default on some phones. */
+  -webkit-tap-highlight-color: #8883;
   --bg: light-dark(#fff,#0e0e0f);
   --ink: light-dark(#111,#ececec);
   --dim: light-dark(#6b6b6b,#8d8d8d);
@@ -19,6 +21,10 @@
 * {
   box-sizing: border-box;
   min-width: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
 [hidden] {
   display: none !important;
@@ -129,7 +135,9 @@ textarea:focus {
 textarea::placeholder {
   color: var(--dim);
 }
+/* As tall as the Write/Preview switch, so the row does not move when the switch appears. */
 .trow {
+  min-height: 42px;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -291,8 +299,6 @@ svg.i {
 footer .btn {
   height: 42px;
 }
-.btn:focus-visible,
-.seg button:focus-visible,
 .sw input:focus-visible + span {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
