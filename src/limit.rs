@@ -244,4 +244,48 @@ mod tests {
         assert_eq!(client_ip(peer, &h, 1), ip("2001:db8::1"));
         assert_eq!(client_ip(peer, &HeaderMap::new(), 1), peer);
     }
+
+    use proptest::prelude::*;
+
+    // One `X-Forwarded-For` item: its text, and the address it should give.
+    fn item() -> impl Strategy<Value = (String, Option<IpAddr>)> {
+        let v4 = any::<[u8; 4]>().prop_map(IpAddr::from);
+        let v6 = any::<[u8; 16]>().prop_map(IpAddr::from);
+        let addr = prop_oneof![v4, v6];
+        let port = any::<u16>();
+        prop_oneof![
+            addr.clone().prop_map(|a| (a.to_string(), Some(a))),
+            (addr, port).prop_map(|(a, p)| (std::net::SocketAddr::new(a, p).to_string(), Some(a))),
+            // No hex digit, colon or dot, so it never parses as an address.
+            "[g-z ]{0,6}".prop_map(|s| (s, None)),
+        ]
+    }
+
+    proptest! {
+        #[test]
+        fn client_ip_takes_the_nth_item_from_the_right(
+            peer in any::<[u8; 4]>().prop_map(IpAddr::from),
+            headers in prop::collection::vec(
+                prop::collection::vec((item(), " {0,2}", " {0,2}"), 1..4),
+                0..3,
+            ),
+            trust_proxy in 0usize..6,
+        ) {
+            let mut h = HeaderMap::new();
+            let mut items = Vec::new();
+            for header in &headers {
+                let text: Vec<String> = header
+                    .iter()
+                    .map(|((s, _), before, after)| format!("{before}{s}{after}"))
+                    .collect();
+                h.append("x-forwarded-for", text.join(",").parse().unwrap());
+                items.extend(header.iter().map(|((_, a), _, _)| *a));
+            }
+            let expected = match trust_proxy {
+                0 => peer,
+                n => items.iter().rev().nth(n - 1).copied().flatten().unwrap_or(peer),
+            };
+            prop_assert_eq!(client_ip(peer, &h, trust_proxy), expected);
+        }
+    }
 }
