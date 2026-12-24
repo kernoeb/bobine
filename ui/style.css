@@ -279,6 +279,7 @@ svg.i {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   white-space: nowrap;
 }
@@ -476,7 +477,10 @@ kbd svg.i {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  align-items: flex-start;
+}
+.link .btn {
+  height: auto;
+  border-radius: 10px;
 }
 .link code {
   flex: 1 1 300px;

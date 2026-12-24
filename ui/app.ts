@@ -903,7 +903,13 @@ $('del').addEventListener('click', async () => {
 });
 
 function copy(btn: HTMLElement, s: string) {
-  const back = () => setTimeout(() => say(btn, btn.dataset.k as Key), 1500);
+  // Keep the width while the label changes, so the button does not jump.
+  btn.style.minWidth ||= `${btn.getBoundingClientRect().width}px`;
+  const back = () =>
+    setTimeout(() => {
+      say(btn, btn.dataset.k as Key);
+      btn.style.minWidth = '';
+    }, 1500);
   navigator.clipboard.writeText(s).then(
     () => {
       say(btn, 'copied');
