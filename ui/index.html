@@ -104,13 +104,14 @@
 
 <footer><div class="in">
   <div class="bar cr" data-v="create">
+    <span class="ask" id="err" role="alert" hidden></span>
     <div class="opts">
     <div class="fld wide"><span class="cap" data-k="fmt.cap">Format</span><div class="seg" role="group" aria-label="Format" data-ka="aria-label:fmt.cap" id="fmt"><button type="button" data-i="0" aria-pressed="true" data-auto>Auto <i>(Text)</i></button><button type="button" data-i="1" aria-pressed="false" data-k="fmt.text">Text</button><button type="button" data-i="2" aria-pressed="false" data-k="fmt.markdown">Markdown</button><button type="button" data-i="3" aria-pressed="false" data-k="fmt.code">Code</button></div></div>
     <div class="fld wide"><span class="cap" data-k="exp.cap">Expires after</span><div class="seg" role="group" aria-label="Expires after" data-ka="aria-label:exp.cap" id="exp"><button type="button" data-i="0" aria-pressed="false" data-k="exp.hour">1 hour</button><button type="button" data-i="1" aria-pressed="true" data-k="exp.day">1 day</button><button type="button" data-i="2" aria-pressed="false" data-k="exp.week">1 week</button><button type="button" data-i="3" aria-pressed="false" data-k="exp.never">Never</button></div></div>
     <div class="fld"><span class="cap" data-k="burn.cap">Burn after reading</span><label class="sw"><input type="checkbox" id="burn" role="switch"><span></span><em id="burnTxt" data-k="burn.off">Off</em></label></div>
     <div class="fld pp"><label class="cap" for="pass" data-k="pass.cap">Passphrase</label><input class="pw" id="pass" type="password" autocomplete="off" spellcheck="false" placeholder="Optional" data-ka="placeholder:pass.ph"></div>
     </div>
-    <div class="go"><span class="ask" id="err" role="alert" hidden></span><kbd aria-label="Command Enter" data-ka="aria-label:kbd"><svg class="i" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg><svg class="i" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></kbd><button class="btn p" id="make" type="button" data-k="make">Create link</button></div>
+    <div class="go"><kbd aria-label="Command Enter" data-ka="aria-label:kbd"><svg class="i" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg><svg class="i" viewBox="0 0 24 24"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></kbd><button class="btn p" id="make" type="button" data-k="make">Create link</button></div>
   </div>
   <div class="bar" data-v="created" hidden>
     <div class="meta" id="sum3"></div>

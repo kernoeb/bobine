@@ -430,8 +430,10 @@ footer .seg button {
   align-items: flex-end;
   flex: 1;
 }
-.bar.cr {
-  flex-wrap: nowrap;
+/* The error has its own row, so a long message never squeezes the options. */
+.bar.cr > .ask {
+  flex: 0 0 100%;
+  grid-column: 1/-1;
 }
 .bar.cr .go {
   flex: none;
@@ -760,13 +762,11 @@ footer .in {
   }
   .bar.cr .fld.pp {
     grid-column: 1/3;
-    grid-row: 2;
     max-width: none;
     min-width: 0;
   }
   .bar.cr .go {
     grid-column: 3;
-    grid-row: 2;
     justify-self: stretch;
     margin-left: 0;
   }
