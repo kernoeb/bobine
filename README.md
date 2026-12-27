@@ -3,11 +3,11 @@
 <h1 align="center">Bobine</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/licence-MIT-111111?style=flat-square&labelColor=555555" alt="Licence: MIT">
-  <img src="https://img.shields.io/badge/rust-1.99-111111?style=flat-square&labelColor=555555" alt="Rust 1.99">
-  <img src="https://img.shields.io/badge/encryption-AES--256--GCM-111111?style=flat-square&labelColor=555555" alt="Encryption: AES-256-GCM">
-  <img src="https://img.shields.io/badge/docker%20image-2.8%20MB-111111?style=flat-square&labelColor=555555" alt="Docker image: 2.8 MB">
-  <img src="https://img.shields.io/badge/idle%20RAM-~1%20MiB-111111?style=flat-square&labelColor=555555" alt="Idle RAM: about 1 MiB">
+  <img src="https://flat.badgen.net/badge/licence/MIT/111111" alt="Licence: MIT">
+  <a href="https://www.rust-lang.org"><img src="https://flat.badgen.net/badge/rust/1.99/111111" alt="Rust 1.99"></a>
+  <img src="https://flat.badgen.net/badge/encryption/AES-256-GCM/111111" alt="Encryption: AES-256-GCM">
+  <img src="https://flat.badgen.net/badge/docker%20image/2.8%20MB/111111" alt="Docker image: 2.8 MB">
+  <img src="https://flat.badgen.net/badge/idle%20RAM/~1%20MiB/111111" alt="Idle RAM: about 1 MiB">
 </p>
 
 Bobine is a small, self-hosted pastebin where your browser encrypts each paste before it leaves, so the server cannot read it.
