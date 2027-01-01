@@ -1,0 +1,325 @@
+@font-face {
+  font-family: Schibsted;
+  src: url(schibsted.woff2) format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+/* The app's own colours (ui/style.css). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #0e0e0f);
+  --ink: light-dark(#111, #ececec);
+  --dim: light-dark(#5f5f5f, #9a9a9a);
+  --line: light-dark(#e0e0e0, #2b2b2e);
+  --soft: light-dark(#f6f6f6, #17171a);
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --gap: clamp(4.5rem, 10vw, 8rem);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+body {
+  font:
+    400 1.125rem/1.55 Schibsted,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.wrap {
+  width: min(1120px, 90vw);
+  margin-inline: auto;
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+/* Sizes follow the spool: 24 units of the drawing are --s wide. */
+h1 {
+  --s: clamp(4.5rem, 11vw, 8rem);
+  display: flex;
+  align-items: flex-end;
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  font-size: calc(var(--s) * 0.82);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+h1 span {
+  position: relative;
+  margin-left: calc(var(--s) * -0.03);
+  padding-bottom: calc(var(--s) * 0.095);
+}
+.spool {
+  width: var(--s);
+  height: var(--s);
+  flex: none;
+  overflow: visible;
+  fill: currentColor;
+  /* The drawing starts 3.5 units in: the spool lines up with the text below. */
+  margin-left: calc(var(--s) * -3.5 / 24);
+}
+.thread,
+.cut {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.cut {
+  stroke: var(--bg);
+  stroke-width: 0.8;
+  stroke-linecap: butt;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.75rem 4rem;
+  padding-top: clamp(1.25rem, 2.4vw, 2rem);
+}
+.lead {
+  flex: 1 1 24rem;
+  max-width: 36ch;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+}
+.button {
+  display: inline-block;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.8rem 1.4rem;
+  background: var(--ink);
+  color: var(--bg);
+  font:
+    700 1.0625rem/1.4 Schibsted,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover {
+  background: light-dark(#3a3a3a, #fff);
+}
+
+.demo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 1.5rem;
+  padding-top: clamp(2rem, 3.5vw, 2.75rem);
+}
+.demo > div {
+  min-width: 0;
+}
+.demo label,
+.demo h2 {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.demo p {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  color: var(--dim);
+}
+textarea,
+.bytes,
+.link code,
+.run {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: inherit;
+  font: 0.9375rem/1.6 var(--mono);
+}
+textarea,
+.bytes {
+  height: 8rem;
+  padding: 1.1rem 1.2rem;
+  resize: none;
+}
+textarea {
+  background: var(--bg);
+  border-color: var(--dim);
+  font-size: 1rem;
+}
+.bytes {
+  overflow: hidden;
+  line-break: anywhere;
+  color: var(--dim);
+  mask: linear-gradient(#000 55%, #0003);
+}
+.link {
+  grid-column: 1 / -1;
+}
+.demo .link p,
+.screens p,
+.install > p {
+  max-width: none;
+}
+.link code {
+  padding: 1rem 1.2rem;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.link b {
+  color: var(--ink);
+}
+
+main section + section {
+  padding-top: var(--gap);
+}
+main .screens.wrap {
+  padding-top: clamp(3rem, 5vw, 4rem);
+}
+.screens p {
+  margin-top: 0.9rem;
+}
+.stage {
+  display: grid;
+  margin-top: 1.75rem;
+}
+.stage img {
+  grid-area: 1 / 1;
+  width: 74%;
+  height: auto;
+  border-radius: clamp(6px, 1.1vw, 12px);
+  box-shadow:
+    0 0 0 1px light-dark(#0002, #fff2),
+    0 1.5rem 4rem light-dark(#0003, #000a);
+}
+.stage img + img {
+  justify-self: end;
+  margin-top: 17%;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.4rem 1.5rem;
+}
+.facts p {
+  margin-top: 0.3rem;
+  color: var(--dim);
+}
+.install > p {
+  margin-top: 1rem;
+}
+.run {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0.6rem 0.6rem 0.6rem 1.2rem;
+}
+pre {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+.run .button {
+  flex: none;
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+}
+.more,
+footer div,
+footer div p,
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.6rem;
+}
+footer {
+  padding-block: var(--gap) 3rem;
+  font-size: 1rem;
+  color: var(--dim);
+}
+footer div {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+footer [aria-current] {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .demo,
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .stage img {
+    width: 92%;
+  }
+  .stage img + img {
+    margin-top: 42%;
+  }
+  .run {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+  }
+}
+
+/* The thread unwinds once, as the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .thread {
+    stroke-dasharray: 1;
+    animation: unwind 2.4s cubic-bezier(0.3, 0.1, 0.3, 1) backwards;
+  }
+}
+@keyframes unwind {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
