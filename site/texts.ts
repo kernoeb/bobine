@@ -34,7 +34,7 @@ export const texts: Record<'en' | 'fr' | 'es', Texts> = {
     title: 'Bobine, a self-hosted encrypted pastebin',
     description:
       'Share text, code and files with end-to-end encryption. The key stays in the link, so the server cannot read them. Open source and self-hosted.',
-    lead: 'Share text, code and files through a link. Your browser encrypts them first, so the server cannot read them. Open source and self-hosted.',
+    lead: 'Share text, code or a file. Your browser encrypts it before upload. Open source and self-hosted.',
     source: 'Source on GitHub',
     sample: 'The door code is 4071.\nSee you on Friday!',
     write: 'What you write',
@@ -113,7 +113,7 @@ export const texts: Record<'en' | 'fr' | 'es', Texts> = {
     title: 'Bobine, textos y archivos cifrados en tu propio servidor',
     description:
       'Comparte texto, código y archivos con cifrado de extremo a extremo. La clave se queda en el enlace y nunca llega al servidor. De código abierto y autoalojado.',
-    lead: 'Comparte texto, código y archivos con un enlace. Tu navegador los cifra antes de enviarlos, así que el servidor no puede leerlos. De código abierto y autoalojado.',
+    lead: 'Comparte texto, código o un archivo. Tu navegador lo cifra antes de enviarlo. De código abierto y autoalojado.',
     source: 'Código en GitHub',
     sample: 'El código de la puerta es 4071.\n¡Hasta el viernes!',
     write: 'Lo que escribes',
