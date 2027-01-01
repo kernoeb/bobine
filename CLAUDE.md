@@ -15,6 +15,7 @@ Bobine is a small self-hosted end-to-end encrypted pastebin. The Rust server sto
 - `scripts/dev.ts`: `bun dev`. Runs the server and rebuilds `ui/` after each save. It does not watch `src/`.
 - `build.rs`: needs `dist/` and fails with a clear message if it is missing.
 - `tests/`: `api.rs`, `assets.rs`, `server.rs`. `tests/fixtures/dist/` is a small built page.
+- `site/`: the public website, https://getbobine.pages.dev, on Cloudflare Pages. `bun site/build.ts` writes one page per language from `texts.ts`. `public/_worker.js` picks the language and relays Plausible. It is deployed by hand, not by CI: `cd site && bunx wrangler pages deploy public --project-name getbobine --branch main`.
 - `docs/api.md`: the API and data format. `docs/mockup.html`: the approved design.
 - `compose.yaml`, `SECURITY.md`, `README.md`: user documentation.
 
